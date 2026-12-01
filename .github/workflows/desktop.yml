@@ -1,0 +1,339 @@
+# TT远程 desktop builds for Linux, Windows and macOS (unsigned).
+#
+#   push to main      -> Linux only (cheap check; private-repo macOS minutes cost 10x)
+#   tag ci-*          -> all platforms, no release
+#   tag v*            -> all platforms and a GitHub Release with every installer
+#   workflow_dispatch -> choose the platforms
+#
+# The provisioning server defaults to apps/desktop/xmake/options.lua; set the
+# repository variable TTREMOTE_PROVISION_URL to build against another server.
+name: Desktop builds
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*", "ci-*"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "apps/android/**"
+      - "apps/ios/**"
+      - "apps/harmony/**"
+      - "apps/cli/**"
+      - "apps/mcp/**"
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Platforms to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  XMAKE_MIN_VERSION: "3.1.1"
+  PROVISION_URL: ${{ vars.TTREMOTE_PROVISION_URL || 'https://uuyc.macshop.cc:9099' }}
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      linux: ${{ steps.platforms.outputs.linux }}
+      windows: ${{ steps.platforms.outputs.windows }}
+      macos: ${{ steps.platforms.outputs.macos }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          python3 scripts/version.py check client
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            base="${GITHUB_REF_NAME#v}"
+          else
+            base="$(python3 scripts/version.py show desktop --field version)"
+          fi
+          if [[ ! "${base}" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]]; then
+            echo "::error::Release tags must look like v1.7.9, got ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          version="v${base}-$(TZ=Asia/Shanghai date +%Y%m%d)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Desktop version: ${version}"
+
+      - name: Select platforms
+        id: platforms
+        shell: bash
+        env:
+          CHOICE: ${{ inputs.platforms }}
+        run: |
+          all=false
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then all=true; fi
+          if [[ "${GITHUB_EVENT_NAME}" == workflow_dispatch && "${CHOICE}" == all ]]; then all=true; fi
+          for platform in linux windows macos; do
+            selected=$all
+            [[ "${platform}" == linux && "${GITHUB_EVENT_NAME}" == push ]] && selected=true
+            [[ "${GITHUB_EVENT_NAME}" == workflow_dispatch && "${CHOICE}" == "${platform}" ]] && selected=true
+            echo "${platform}=${selected}" >> "$GITHUB_OUTPUT"
+            echo "${platform}: ${selected}"
+          done
+
+  linux:
+    name: Linux (amd64)
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
+    runs-on: ubuntu-24.04
+    container:
+      # Ubuntu 20.04 toolchain image: packages keep the glibc 2.31 baseline.
+      image: crossdesk/ubuntu20.04:buildenv-cuda12.6.3-gcc10-cmake3.31.6-pipewire0.3.48-xmake3.1.1-rust1.92.0
+      options: --user root
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Ensure minimum Xmake version
+        uses: ./.github/actions/ensure-xmake
+        with:
+          minimum-version: ${{ env.XMAKE_MIN_VERSION }}
+          cache-key: linux-ubuntu20.04-buildenv
+
+      - name: Ensure build dependencies
+        shell: bash
+        run: |
+          if ! pkg-config --exists dbus-1 fribidi libdrm fuse fuse3 xscrnsaver; then
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              libdbus-1-dev libfribidi-dev libdrm-dev libfuse-dev libfuse3-dev libxss-dev
+            rm -rf /var/lib/apt/lists/*
+          fi
+          if [[ ! -f /opt/crossdesk-pipewire-sdk/include/pipewire-0.3/pipewire/pipewire.h ]]; then
+            install-crossdesk-pipewire-sdk
+          fi
+
+      - name: Build
+        env:
+          CUDA_PATH: /usr/local/cuda
+          XMAKE_GLOBALDIR: /data
+        run: |
+          # Verbose mode serializes dependency installs, avoiding meson races.
+          xmake f -v --CROSSDESK_VERSION=${VERSION} --CROSSDESK_PROVISION_URL=${PROVISION_URL} \
+            --USE_CUDA=true --USE_WAYLAND=true --cc=gcc-10 --cxx=g++-10 --root -y
+          xmake b -vy --root crossdesk
+
+      - name: Package
+        run: ./apps/desktop/scripts/linux/pkg_amd64.sh "${VERSION}"
+
+      - name: Verify packages
+        shell: bash
+        run: |
+          apt-get update
+          mkdir -p linux-artifacts
+          for package in ttremote ttremote-virtual-desktop-xfce; do
+            file="${package}-linux-amd64-${VERSION}.deb"
+            test -s "${file}"
+            apt-get install --simulate "${GITHUB_WORKSPACE}/${file}" > /dev/null
+            dir="${RUNNER_TEMP}/${package}-glibc"
+            dpkg-deb --extract "${file}" "${dir}"
+            verify-crossdesk-glibc-baseline "${dir}" 2.31
+            cp "${file}" linux-artifacts/
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ttremote-linux-amd64-${{ env.VERSION }}
+          path: linux-artifacts/
+          if-no-files-found: error
+
+  windows:
+    name: Windows (x64)
+    needs: plan
+    if: needs.plan.outputs.windows == 'true'
+    runs-on: windows-2022
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      XMAKE_GLOBALDIR: D:\xmake_global
+    steps:
+      - uses: actions/cache@v4
+        with:
+          path: D:\xmake_global\.xmake\packages
+          key: windows-xmake-deps-${{ github.run_id }}
+          restore-keys: windows-xmake-deps-
+
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Ensure minimum Xmake version
+        uses: ./.github/actions/ensure-xmake
+        with:
+          minimum-version: ${{ env.XMAKE_MIN_VERSION }}
+
+      - name: Prepare CUDA
+        working-directory: ${{ runner.temp }}
+        run: |
+          xmake repo -u
+          xmake create cuda
+          Push-Location cuda
+          xmake g --theme=plain
+          xmake require -vy "cuda 12.6.3"
+          $info = xmake require --info "cuda 12.6.3"
+          $cudaPath = (($info | Select-String installdir).ToString() -replace '.*installdir:\s*','').Trim()
+          echo "CUDA_PATH=$cudaPath" >> $env:GITHUB_ENV
+          Write-Host "CUDA_PATH = $cudaPath"
+          Pop-Location
+
+      - name: Install NSIS plugins
+        shell: powershell
+        run: |
+          $plugins = "C:\Program Files (x86)\NSIS\Plugins\x86-unicode"
+          $zip = "$env:RUNNER_TEMP\InetC.zip"
+          Invoke-WebRequest -Uri "https://github.com/DigitalMediaServer/NSIS-INetC-plugin/releases/download/v1.0.5.7/InetC.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\InetC" -Force
+          Copy-Item "$env:RUNNER_TEMP\InetC\x86-unicode\INetC.dll" $plugins -Force
+          Copy-Item "${{ github.workspace }}\apps\desktop\scripts\windows\nsProcess.dll" $plugins -Force
+
+      - name: Build
+        run: |
+          xmake f --CROSSDESK_VERSION=${{ env.VERSION }} --CROSSDESK_PROVISION_URL=${{ env.PROVISION_URL }} --USE_CUDA=true -y
+          xmake b -vy crossdesk
+
+      - name: Package installer
+        shell: pwsh
+        run: '& "${{ github.workspace }}\apps\desktop\scripts\windows\pkg_x64.ps1" $env:VERSION'
+
+      - name: Build portable
+        run: |
+          xmake f --CROSSDESK_VERSION=${{ env.VERSION }} --CROSSDESK_PROVISION_URL=${{ env.PROVISION_URL }} --USE_CUDA=true --CROSSDESK_PORTABLE=true -y
+          xmake b -vy crossdesk
+
+      - name: Package portable
+        shell: pwsh
+        run: |
+          $buildDir = "${{ github.workspace }}\build\windows\x64\release"
+          $portableDir = "${{ github.workspace }}\portable"
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          $files = @(
+            @("crossdesk.exe", "CrossDesk.exe"),
+            @("crossdesk_service.exe", "crossdesk_service.exe"),
+            @("crossdesk_session_helper.exe", "crossdesk_session_helper.exe"),
+            @("crossdesk_privacy_cursor_helper.exe", "crossdesk_privacy_cursor_helper.exe"),
+            @("crossdesk_privacy_window.dll", "crossdesk_privacy_window.dll"),
+            @("slint_cpp.dll", "slint_cpp.dll")
+          )
+          foreach ($file in $files) {
+            $source = Join-Path $buildDir $file[0]
+            if (!(Test-Path $source)) { throw "Missing portable file: $source" }
+            Copy-Item $source (Join-Path $portableDir $file[1]) -Force
+          }
+          Copy-Item (Join-Path $buildDir "*.dll") $portableDir -Force
+          $driverDir = Join-Path $buildDir "usbmmidd_v2"
+          if (!(Test-Path (Join-Path $driverDir "deviceinstaller64.exe"))) { throw "Missing usbmmidd_v2 driver: $driverDir" }
+          Copy-Item $driverDir (Join-Path $portableDir "usbmmidd_v2") -Recurse -Force
+          Compress-Archive -Path "$portableDir\*" -DestinationPath "${{ github.workspace }}\crossdesk-win-x64-portable-${{ env.VERSION }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ttremote-windows-x64-${{ env.VERSION }}
+          path: |
+            ${{ github.workspace }}/apps/desktop/scripts/windows/crossdesk-win-x64-${{ env.VERSION }}.exe
+            ${{ github.workspace }}/crossdesk-win-x64-portable-${{ env.VERSION }}.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS (${{ matrix.arch }})
+    needs: plan
+    if: needs.plan.outputs.macos == 'true'
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      EXPECTED_MACOS_SDK: "26.5"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            binary_arch: x86_64
+            runner: macos-26-intel
+            package_script: ./apps/desktop/scripts/macos/pkg_x64.sh
+          - arch: arm64
+            binary_arch: arm64
+            runner: macos-26
+            package_script: ./apps/desktop/scripts/macos/pkg_arm64.sh
+    steps:
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
+          xcodebuild -version
+          test "$(xcrun --sdk macosx --show-sdk-version)" = "${EXPECTED_MACOS_SDK}"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.xmake/packages
+          key: macos-${{ matrix.arch }}-xmake-deps-${{ github.run_id }}
+          restore-keys: macos-${{ matrix.arch }}-xmake-deps-
+
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Ensure minimum Xmake version
+        uses: ./.github/actions/ensure-xmake
+        with:
+          minimum-version: ${{ env.XMAKE_MIN_VERSION }}
+
+      - name: Build
+        run: |
+          xmake repo -u
+          xmake f --target_minver=${MACOSX_DEPLOYMENT_TARGET} --CROSSDESK_VERSION=${VERSION} \
+            --CROSSDESK_PROVISION_URL=${PROVISION_URL} --USE_CUDA=false -vyD
+          xmake b -vy crossdesk
+
+      - name: Package and verify
+        shell: bash
+        run: |
+          ${{ matrix.package_script }} "${VERSION}"
+          file="crossdesk-macos-${{ matrix.arch }}-${VERSION}.pkg"
+          dir="$(mktemp -d "${RUNNER_TEMP}/pkg.XXXXXX")"
+          pkgutil --expand-full "${file}" "${dir}/expanded"
+          app="$(find "${dir}/expanded" -type d -name '*.app' -print -quit)"
+          ./apps/desktop/scripts/macos/verify_app.sh "${app}" "${{ matrix.binary_arch }}" "${EXPECTED_MACOS_SDK}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}
+          path: crossdesk-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    needs: [plan, linux, windows, macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          ls -la artifacts
+          gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" \
+            --title "TT远程 ${VERSION}" \
+            --notes "Unsigned builds. Windows may show a SmartScreen warning and macOS requires approving the installer in System Settings."
