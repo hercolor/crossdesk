@@ -22,6 +22,8 @@ DISPLAY_NAME="TT远程"
 # Set DEB_MAINTAINER="Name <email>" for published packages.
 MAINTAINER="${DEB_MAINTAINER:-TT Remote}"
 DESCRIPTION="TT Remote desktop client."
+# C/C++ runtime floor of the build machine (Ubuntu 20.04 by default).
+RUNTIME_DEPENDS="${DEB_RUNTIME_DEPENDS:-libc6 (>= 2.31), libstdc++6 (>= 10)}"
 ALSA_RUNTIME_DEP="libasound2 | libasound2t64"
 PORTAL_RUNTIME_RECOMMENDS="xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-kde | xdg-desktop-portal-wlr"
 TRAY_RUNTIME_RECOMMENDS="libayatana-appindicator3-1 | libappindicator3-1"
@@ -215,7 +217,7 @@ Version: $DEB_VERSION
 Architecture: $DEBIAN_ARCH
 Maintainer: $MAINTAINER
 Description: $description
-Depends: libc6 (>= 2.31), libstdc++6 (>= 10), libx11-6, libxext6,
+Depends: $RUNTIME_DEPENDS, libx11-6, libxext6,
  libxrender1, libxft2, libfribidi0, libxrandr2, libxfixes3, libxcursor1, libxi6, libxcb1, libxcb-randr0,
  libxcb-xtest0, libxcb-xinerama0, libxcb-shape0, libxcb-xkb1,
  libxcb-xfixes0, libxv1, libxtst6, $ALSA_RUNTIME_DEP, libsndio7.0,
