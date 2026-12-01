@@ -50,6 +50,7 @@ jobs:
       linux: ${{ steps.platforms.outputs.linux }}
       windows: ${{ steps.platforms.outputs.windows }}
       macos: ${{ steps.platforms.outputs.macos }}
+      macos_matrix: ${{ steps.platforms.outputs.macos_matrix }}
     steps:
       - uses: actions/checkout@v5
 
@@ -78,15 +79,29 @@ jobs:
           CHOICE: ${{ inputs.platforms }}
         run: |
           all=false
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then all=true; fi
+          only=""
+          # ci-<platform>[-<arch>]-* tags build one platform (and optionally one macOS arch).
+          if [[ "${GITHUB_REF_NAME}" =~ ^ci-(linux|windows|macos)(-(x64|arm64))?- ]]; then
+            only="${BASH_REMATCH[1]}"; arch="${BASH_REMATCH[3]}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then all=true; fi
           if [[ "${GITHUB_EVENT_NAME}" == workflow_dispatch && "${CHOICE}" == all ]]; then all=true; fi
           for platform in linux windows macos; do
             selected=$all
-            [[ "${platform}" == linux && "${GITHUB_EVENT_NAME}" == push ]] && selected=true
+            [[ "${platform}" == linux && "${GITHUB_EVENT_NAME}" == push && "${GITHUB_REF}" == refs/heads/* ]] && selected=true
             [[ "${GITHUB_EVENT_NAME}" == workflow_dispatch && "${CHOICE}" == "${platform}" ]] && selected=true
+            [[ "${only}" == "${platform}" ]] && selected=true
             echo "${platform}=${selected}" >> "$GITHUB_OUTPUT"
             echo "${platform}: ${selected}"
           done
+          x64='{"arch":"x64","binary_arch":"x86_64","runner":"macos-26-intel","package_script":"./apps/desktop/scripts/macos/pkg_x64.sh"}'
+          arm64='{"arch":"arm64","binary_arch":"arm64","runner":"macos-26","package_script":"./apps/desktop/scripts/macos/pkg_arm64.sh"}'
+          case "${arch:-}" in
+            x64) matrix="[${x64}]" ;;
+            arm64) matrix="[${arm64}]" ;;
+            *) matrix="[${x64},${arm64}]" ;;
+          esac
+          echo "macos_matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "macOS matrix: ${matrix}"
 
   linux:
     name: Linux (amd64)
@@ -300,15 +315,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            binary_arch: x86_64
-            runner: macos-26-intel
-            package_script: ./apps/desktop/scripts/macos/pkg_x64.sh
-          - arch: arm64
-            binary_arch: arm64
-            runner: macos-26
-            package_script: ./apps/desktop/scripts/macos/pkg_arm64.sh
+        include: ${{ fromJSON(needs.plan.outputs.macos_matrix) }}
     steps:
       - name: Select Xcode 26.6
         run: |

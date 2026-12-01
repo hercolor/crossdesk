@@ -41,6 +41,7 @@ xmake b crossdesk
 | --- | --- |
 | 推送到 `main` | Linux |
 | 推送 `ci-*` 标签 / Actions 页面手动运行 | 三端（手动运行可选平台） |
+| 推送 `ci-linux-*`、`ci-windows-*`、`ci-macos-*` 标签 | 单个平台；`ci-macos-arm64-*` / `ci-macos-x64-*` 只构建一个架构 |
 | 推送 `v*` 标签（如 `v1.7.9`） | 三端，并创建 GitHub Release |
 
 | 平台 | 安装包 | 安装后 |
