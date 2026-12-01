@@ -6269,13 +6269,14 @@ std::string GuiApplication::AccountMessage(const std::string& code, int retry_af
 void GuiApplication::SyncAccountUi() {
   if (!ui_ || !account_) return;
   account_ui_language_ = localization_language_index_;
-  const auto error = account_->error().empty()
+  auto error = account_->error().empty()
       ? std::string() : AccountMessage(account_->error(), account_->retry_after());
   std::string notice;
   if (account_->notice() == "registered")
     notice = localization::Literal("注册申请已提交，请等待管理员审核", localization_language_index_);
-  else if (account_->notice() == "expired")
-    notice = localization::Literal("登录已失效，请重新登录", localization_language_index_);
+  else if (account_->notice() == "expired" && error.empty())
+    // Shown as an error: the user was signed out without asking for it.
+    error = localization::Literal("登录已失效，请重新登录", localization_language_index_);
   const bool registered = account_->notice() == "registered";
   for (const auto& window : {ui_->main, ui_->wall}) {
     window->set_account_gate(!account_->AllowsControl());
