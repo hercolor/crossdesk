@@ -33,6 +33,24 @@ xmake b crossdesk
 
 更换服务器时加上 `--CROSSDESK_PROVISION_URL=https://域名:端口`。Linux 安装包：`apps/desktop/scripts/linux/pkg_amd64.sh <版本号>`，生成 `ttremote-linux-amd64-<版本号>.deb`。
 
+## 自动构建（GitHub Actions）
+
+`.github/workflows/desktop.yml` 构建未签名的三端安装包：
+
+| 触发 | 构建内容 |
+| --- | --- |
+| 推送到 `main` | Linux |
+| 推送 `ci-*` 标签 / Actions 页面手动运行 | 三端（手动运行可选平台） |
+| 推送 `v*` 标签（如 `v1.7.9`） | 三端，并创建 GitHub Release |
+
+| 平台 | 安装包 | 安装后 |
+| --- | --- | --- |
+| Linux | `ttremote-linux-amd64-<版本>.deb` | `/usr/bin/ttremote`，菜单名 TT远程 |
+| Windows | `ttremote-win-x64-<版本>.exe`、便携版 `.zip` | `TTRemote.exe`，服务 `TTRemoteService` |
+| macOS | `ttremote-macos-{x64,arm64}-<版本>.pkg` | `/Applications/TTRemote.app`（`cc.macshop.ttremote`） |
+
+私有仓库的 macOS 构建按 10 倍分钟数计费，所以日常推送只构建 Linux。
+
 ## 许可证
 
 GPL-3.0，见 [LICENSE](LICENSE)。向他人分发 TT远程时，需要按 GPL 一并提供对应版本的完整源代码。
