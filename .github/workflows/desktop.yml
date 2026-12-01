@@ -136,8 +136,13 @@ jobs:
       - name: Build
         run: |
           # Verbose mode serializes dependency installs, avoiding meson races.
-          xmake f -v -m release --CROSSDESK_VERSION=${VERSION} --CROSSDESK_PROVISION_URL=${PROVISION_URL} \
-            --USE_CUDA=false --USE_WAYLAND=true --USE_DRM=true -y
+          # Retry: source downloads from GitHub release assets fail now and then.
+          for attempt in 1 2 3; do
+            xmake f -v -m release --CROSSDESK_VERSION=${VERSION} --CROSSDESK_PROVISION_URL=${PROVISION_URL} \
+              --USE_CUDA=false --USE_WAYLAND=true --USE_DRM=true -y && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::Dependency setup failed (attempt ${attempt}); retrying"; sleep 30
+          done
           xmake b -vy crossdesk
 
       - name: Package and verify
@@ -210,8 +215,14 @@ jobs:
 
       - name: Build
         run: |
-          xmake f --CROSSDESK_VERSION=${{ env.VERSION }} --CROSSDESK_PROVISION_URL=${{ env.PROVISION_URL }} --USE_CUDA=true -y
+          foreach ($attempt in 1..3) {
+            xmake f --CROSSDESK_VERSION=${{ env.VERSION }} --CROSSDESK_PROVISION_URL=${{ env.PROVISION_URL }} --USE_CUDA=true -y
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($attempt -eq 3) { exit 1 }
+            Write-Host "::warning::Dependency setup failed (attempt $attempt); retrying"; Start-Sleep 30
+          }
           xmake b -vy crossdesk
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Package installer
         shell: pwsh
@@ -323,8 +334,12 @@ jobs:
       - name: Build
         run: |
           xmake repo -u
-          xmake f --target_minver=${MACOSX_DEPLOYMENT_TARGET} --CROSSDESK_VERSION=${VERSION} \
-            --CROSSDESK_PROVISION_URL=${PROVISION_URL} --USE_CUDA=false -vyD
+          for attempt in 1 2 3; do
+            xmake f --target_minver=${MACOSX_DEPLOYMENT_TARGET} --CROSSDESK_VERSION=${VERSION} \
+              --CROSSDESK_PROVISION_URL=${PROVISION_URL} --USE_CUDA=false -vyD && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::Dependency setup failed (attempt ${attempt}); retrying"; sleep 30
+          done
           xmake b -vy crossdesk
 
       - name: Package and verify
