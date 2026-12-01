@@ -92,63 +92,58 @@ jobs:
     needs: plan
     if: needs.plan.outputs.linux == 'true'
     runs-on: ubuntu-24.04
-    container:
-      # Ubuntu 20.04 toolchain image: packages keep the glibc 2.31 baseline.
-      image: crossdesk/ubuntu20.04:buildenv-cuda12.6.3-gcc10-cmake3.31.6-pipewire0.3.48-xmake3.1.1-rust1.92.0
-      options: --user root
     env:
       VERSION: ${{ needs.plan.outputs.version }}
+      # Ubuntu 20.04 toolchain image with prebuilt dependencies in /data, so
+      # packages keep the glibc 2.31 baseline. It needs more disk than a fresh
+      # runner has, so it runs after the cleanup step instead of as `container:`.
+      IMAGE: crossdesk/ubuntu20.04:buildenv-cuda12.6.3-gcc10-cmake3.31.6-pipewire0.3.48-xmake3.1.1-rust1.92.0
     steps:
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell \
+            /usr/local/share/chromium /usr/lib/jvm /opt/microsoft /opt/google
+          sudo docker image prune -af > /dev/null
+          df -h /
+
       - uses: actions/checkout@v5
         with:
           submodules: recursive
 
-      - name: Ensure minimum Xmake version
-        uses: ./.github/actions/ensure-xmake
-        with:
-          minimum-version: ${{ env.XMAKE_MIN_VERSION }}
-          cache-key: linux-ubuntu20.04-buildenv
+      - name: Pull build image
+        run: docker pull "${IMAGE}"
 
-      - name: Ensure build dependencies
-        shell: bash
+      - name: Build, package and verify
         run: |
-          if ! pkg-config --exists dbus-1 fribidi libdrm fuse fuse3 xscrnsaver; then
-            apt-get update
-            apt-get install -y --no-install-recommends \
-              libdbus-1-dev libfribidi-dev libdrm-dev libfuse-dev libfuse3-dev libxss-dev
-            rm -rf /var/lib/apt/lists/*
-          fi
-          if [[ ! -f /opt/crossdesk-pipewire-sdk/include/pipewire-0.3/pipewire/pipewire.h ]]; then
-            install-crossdesk-pipewire-sdk
-          fi
-
-      - name: Build
-        env:
-          CUDA_PATH: /usr/local/cuda
-          XMAKE_GLOBALDIR: /data
-        run: |
-          # Verbose mode serializes dependency installs, avoiding meson races.
-          xmake f -v --CROSSDESK_VERSION=${VERSION} --CROSSDESK_PROVISION_URL=${PROVISION_URL} \
-            --USE_CUDA=true --USE_WAYLAND=true --cc=gcc-10 --cxx=g++-10 --root -y
-          xmake b -vy --root crossdesk
-
-      - name: Package
-        run: ./apps/desktop/scripts/linux/pkg_amd64.sh "${VERSION}"
-
-      - name: Verify packages
-        shell: bash
-        run: |
-          apt-get update
-          mkdir -p linux-artifacts
-          for package in ttremote ttremote-virtual-desktop-xfce; do
-            file="${package}-linux-amd64-${VERSION}.deb"
-            test -s "${file}"
-            apt-get install --simulate "${GITHUB_WORKSPACE}/${file}" > /dev/null
-            dir="${RUNNER_TEMP}/${package}-glibc"
-            dpkg-deb --extract "${file}" "${dir}"
-            verify-crossdesk-glibc-baseline "${dir}" 2.31
-            cp "${file}" linux-artifacts/
-          done
+          docker run --rm -v "${GITHUB_WORKSPACE}:/src" -w /src \
+            -e VERSION -e PROVISION_URL -e CUDA_PATH=/usr/local/cuda -e XMAKE_GLOBALDIR=/data \
+            "${IMAGE}" bash -euo pipefail -c '
+              git config --global --add safe.directory "*"
+              xmake --version | head -n 1
+              sed -i "s|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g; s|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g" /etc/apt/sources.list
+              apt-get -o Acquire::Retries=5 update > /dev/null
+              apt-get install -y --no-install-recommends \
+                libdbus-1-dev libfribidi-dev libdrm-dev libfuse-dev libfuse3-dev libxss-dev > /dev/null
+              if [[ ! -f /opt/crossdesk-pipewire-sdk/include/pipewire-0.3/pipewire/pipewire.h ]]; then
+                install-crossdesk-pipewire-sdk
+              fi
+              # Verbose mode serializes dependency installs, avoiding meson races.
+              xmake f -v --CROSSDESK_VERSION=${VERSION} --CROSSDESK_PROVISION_URL=${PROVISION_URL} \
+                --USE_CUDA=true --USE_WAYLAND=true --cc=gcc-10 --cxx=g++-10 --root -y
+              xmake b -vy --root crossdesk
+              ./apps/desktop/scripts/linux/pkg_amd64.sh "${VERSION}"
+              mkdir -p linux-artifacts
+              for package in ttremote ttremote-virtual-desktop-xfce; do
+                file="${package}-linux-amd64-${VERSION}.deb"
+                test -s "${file}"
+                apt-get install --simulate "/src/${file}" > /dev/null
+                dir="/tmp/${package}-glibc"
+                dpkg-deb --extract "${file}" "${dir}"
+                verify-crossdesk-glibc-baseline "${dir}" 2.31
+                cp "${file}" linux-artifacts/
+              done'
 
       - uses: actions/upload-artifact@v4
         with:
