@@ -5,6 +5,7 @@
 ## 构建
 
 ```bash
+# 默认已是 https://uuyc.macshop.cc:9099；换服务器时传入新地址
 xmake f -m release --CROSSDESK_PROVISION_URL=https://desk.example.com:9099 -y
 xmake b crossdesk
 ```

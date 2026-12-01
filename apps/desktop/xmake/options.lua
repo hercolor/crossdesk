@@ -5,6 +5,7 @@ function setup_options_and_dependencies(enable_dependencies)
     option_end()
 
     option("CROSSDESK_PROVISION_URL")
+        set_default("https://uuyc.macshop.cc:9099")
         set_showmenu(true)
         set_description("https://host[:port] of the server that provides client configuration and accounts")
     option_end()
