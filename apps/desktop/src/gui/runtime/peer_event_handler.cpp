@@ -95,9 +95,13 @@ int PeerEventHandler::OnSignalExchange(MiniRtcSignalExchangeStage stage, const c
   if (stage == MiniRtcSignalExchangeStage::IncomingMessage &&
       !handler->device_login_.Pending()) return 0;
   try {
-    return handler->device_login_.Exchange(stage,
+    const int result = handler->device_login_.Exchange(stage,
         nlohmann::json::parse(message, message + size),
-        handler->owner_.trusted_devices_.get(), response, capacity);
+        handler->owner_.trusted_devices_.get(), handler->owner_.AccountToken(),
+        response, capacity);
+    if (handler->device_login_.TakeAccountRejected() && handler->owner_.account_)
+      handler->owner_.account_->OnTokenRejected();
+    return result;
   } catch (const std::exception&) {
     LOG_ERROR("Device login protocol or identity unavailable");
     return -1;

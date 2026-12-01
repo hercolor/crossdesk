@@ -17,6 +17,7 @@
 #endif
 
 #include <cstdlib>
+#include <mutex>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -104,10 +105,28 @@ void ConfigureLinuxCaCerts(httplib::Client* cli) {
 }
 #endif
 
+std::mutex manifest_url_mutex;
+std::string manifest_url;
 }  // namespace
 
+void SetUpdateManifestUrl(const std::string& url) {
+  std::lock_guard<std::mutex> lock(manifest_url_mutex);
+  manifest_url = url;
+}
+
 std::optional<VersionInfo> CheckUpdate() {
-  httplib::Client cli("https://version.crossdesk.cn");
+  std::string url;
+  {
+    std::lock_guard<std::mutex> lock(manifest_url_mutex);
+    url = manifest_url;
+  }
+  // https://host[:port]/path; anything else disables update checks.
+  const auto origin_end = url.rfind("https://", 0) == 0 ? url.find('/', 8) : std::string::npos;
+  if (origin_end == std::string::npos || origin_end == 8) {
+    if (!url.empty()) LOG_WARN("Ignoring invalid update manifest URL [{}]", url);
+    return std::nullopt;
+  }
+  httplib::Client cli(url.substr(0, origin_end));
 
   cli.set_connection_timeout(5);
   cli.set_read_timeout(5);
@@ -119,7 +138,7 @@ std::optional<VersionInfo> CheckUpdate() {
   ConfigureLinuxCaCerts(&cli);
 #endif
 
-  auto res = cli.Get("/version.json");
+  auto res = cli.Get(url.substr(origin_end));
   if (res) {
     if (res->status == 200) {
       try {

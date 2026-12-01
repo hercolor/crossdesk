@@ -838,11 +838,13 @@ int ConfigCenter::SetLastPresentedRelease(const std::string& version) {
 
 ConfigCenter::LANGUAGE ConfigCenter::GetLanguage() const { return language_; }
 
+// IP direct mode is not offered: every connection goes through the
+// provisioned server, where controllers must sign in.
 ConfigCenter::CONNECTION_MODE ConfigCenter::GetConnectionMode() const {
-  return connection_mode_;
+  return CONNECTION_MODE::DEVICE_ID;
 }
 
-bool ConfigCenter::IsIpDirectEnabled() const { return enable_ip_direct_; }
+bool ConfigCenter::IsIpDirectEnabled() const { return false; }
 
 ConfigCenter::VIDEO_ENCODE_FORMAT ConfigCenter::GetVideoEncodeFormat() const {
   return video_encode_format_;

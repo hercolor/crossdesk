@@ -16,6 +16,7 @@
 #include <string>
 
 #include "desktop_automation.h"
+#include "features/account/account_manager.h"
 #include "features/clipboard/clipboard_controller.h"
 #include "features/devices/session_device_manager.h"
 #include "features/file_transfer/file_transfer_manager.h"
@@ -146,6 +147,17 @@ class GuiRuntime : protected gui_detail::GuiState {
   bool RemoveTrustedDevice(const std::string& public_key);
   int SendTrustMessage(const std::string& remote_id, const nlohmann::json& message);
   std::unique_ptr<TrustedDevices> trusted_devices_;
+  // Accounts and server provisioning (account_runtime.cpp).
+  void InitializeAccount();
+  // False while controller features require a sign-in that is missing.
+  bool AccountAllowsControl() const { return account_ && account_->AllowsControl(); }
+  // Thread safe; empty when signed out.
+  std::string AccountToken() const { return account_ ? account_->Token() : std::string(); }
+  // Stores a provisioned signaling endpoint; true when it differs from the
+  // endpoint in use, so the caller reconnects.
+  bool ApplyClientConfig(const account::ClientConfig& config);
+  std::unique_ptr<AccountManager> account_;
+  ClientProvisioning provisioning_;
   struct ControllerTrust {
     PeerEventHandler* events = nullptr;
     std::string nonce;

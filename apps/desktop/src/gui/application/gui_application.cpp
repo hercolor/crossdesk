@@ -1324,6 +1324,7 @@ int GuiApplication::Run(bool login_launch) {
   }
 #endif
   InitializeTrustedDevices(path_manager_->GetConfigPath() / "trusted-devices");
+  InitializeAccount();
 #ifdef __APPLE__
   StartMacPermissionMigration(false);
 #endif
@@ -2174,6 +2175,7 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
   });
   main->on_connect_requested(
       [this](slint::SharedString id) { ConnectFromUi(std::string(id)); });
+  BindAccountCallbacks(gallery_window);
   main->on_format_remote_id([](slint::SharedString value) {
     return UiText(FormatRemotePeerIdInput(std::string_view(value)));
   });
@@ -2925,6 +2927,7 @@ void GuiApplication::Tick() {
   HandleSessionCleanup();
   HandlePasswordChangeResult();
   HandleCredentialRecovery();
+  PollAccount();
   if (!peer_) {
     signal_connection_indicator_.Reset();
     CreateConnectionPeer();
@@ -6161,6 +6164,132 @@ void GuiApplication::CloseGalleryWindow() {
   ui_->gallery_synced = {};
   SyncGallery();
   SyncStreamWindows();
+}
+
+void GuiApplication::BindAccountCallbacks(bool gallery_window) {
+  auto* main = ui_->Window(gallery_window).operator->();
+  main->on_account_login([this](slint::SharedString username, slint::SharedString password) {
+    if (!account_) return;
+#if defined(_WIN32)
+    constexpr const char* platform = "windows";
+#elif defined(__APPLE__)
+    constexpr const char* platform = "macos";
+#else
+    constexpr const char* platform = "linux";
+#endif
+    account_->RequestLogin(std::string(username), std::string(password),
+                           {platform, CROSSDESK_VERSION, std::string(client_id_)});
+    SyncAccountUi();
+  });
+  main->on_account_register([this](slint::SharedString username, slint::SharedString password,
+                                   slint::SharedString display_name, slint::SharedString note) {
+    if (!account_) return;
+    account_->RequestRegister(std::string(username), std::string(password),
+                              std::string(display_name), std::string(note));
+    SyncAccountUi();
+  });
+  main->on_account_logout([this] {
+    if (!account_) return;
+    account_->SignOut();
+    PollAccount();
+  });
+}
+
+void GuiApplication::PollAccount() {
+  if (!account_) return;
+  bool changed = false;
+  if (const auto config = provisioning_.Poll()) {
+    SetUpdateManifestUrl(config->update_manifest_url);
+    if (ApplyClientConfig(*config)) {
+#ifdef _WIN32
+      // The machine host profile receives the new endpoint with its config.
+      if (managed_host_frontend_)
+        local_host_status_.config_dirty = local_host_status_.identity_dirty = true;
+#endif
+      ApplySettingsFromConfig(true);
+    }
+    changed = true;
+  }
+  changed |= account_->Poll();
+  if (account_->TakeSessionEnded()) EndAccountControl();
+  if (changed || account_ui_language_ != localization_language_index_) SyncAccountUi();
+}
+
+void GuiApplication::EndAccountControl() {
+  if (!ui_) return;
+  if (ui_->wall->window().is_visible()) {
+    CloseGalleryWindow();  // Also disconnects every controller session.
+    return;
+  }
+  ReleaseControl();
+  std::vector<std::string> ids;
+  {
+    std::shared_lock lock(remote_sessions_mutex_);
+    for (const auto& [id, _] : remote_sessions_) ids.push_back(id);
+  }
+  for (const auto& [id, _] : pending_reconnects_) ids.push_back(id);
+  for (const auto& id : ids) DisconnectSession(id);
+  show_connection_status_window_ = false;
+  LOG_INFO("Account signed out; closed {} controller session(s)", ids.size());
+}
+
+std::string GuiApplication::AccountMessage(const std::string& code, int retry_after) const {
+  static const std::map<std::string, const char*> messages = {
+      {"invalid_credentials", "用户名或密码错误"},
+      {"account_pending", "账号正在等待管理员审核"},
+      {"account_rejected", "注册申请未通过审核"},
+      {"account_disabled", "账号已被禁用，请联系管理员"},
+      {"too_many_attempts", "尝试次数过多，请稍后再试"},
+      {"network_error", "无法连接服务器，请检查网络"},
+      {"username_taken", "用户名已被使用"},
+      {"invalid_username", "用户名需为 3–32 位字母、数字或 _ . -"},
+      {"invalid_password", "密码长度需为 8–128 位"},
+      {"invalid_display_name", "请填写姓名"},
+      {"invalid_note", "申请说明过长"},
+      {"registration_disabled", "暂未开放注册，请联系管理员"},
+      {"registration_full", "注册申请过多，请稍后再试"},
+      {"not_configured", "未配置服务器地址"},
+  };
+  const int language = localization_language_index_;
+  const auto found = messages.find(code);
+  std::string text = localization::Literal(
+      found != messages.end() ? found->second : "操作失败，请重试", language);
+  if (code == "too_many_attempts" && retry_after > 0) {
+    auto retry = localization::Literal("请在 {0} 秒后重试", language);
+    if (const auto at = retry.find("{0}"); at != std::string::npos)
+      retry.replace(at, 3, std::to_string(retry_after));
+    text = retry;
+  }
+  return text;
+}
+
+void GuiApplication::SyncAccountUi() {
+  if (!ui_ || !account_) return;
+  account_ui_language_ = localization_language_index_;
+  const auto error = account_->error().empty()
+      ? std::string() : AccountMessage(account_->error(), account_->retry_after());
+  std::string notice;
+  if (account_->notice() == "registered")
+    notice = localization::Literal("注册申请已提交，请等待管理员审核", localization_language_index_);
+  else if (account_->notice() == "expired")
+    notice = localization::Literal("登录已失效，请重新登录", localization_language_index_);
+  const bool registered = account_->notice() == "registered";
+  for (const auto& window : {ui_->main, ui_->wall}) {
+    window->set_account_gate(!account_->AllowsControl());
+    window->set_account_signed_in(account_->SignedIn());
+    window->set_account_username(UiText(account_->username()));
+    window->set_account_display_name(UiText(account_->display_name()));
+    window->set_account_busy(account_->Busy());
+    window->set_account_registration(account_->RegistrationEnabled());
+    window->set_account_error(UiText(error));
+    window->set_account_notice(UiText(notice));
+    if (registered && window->get_account_register_open()) {
+      window->set_account_register_open(false);
+      window->invoke_reset_account_register();
+    }
+    // Never keep a typed password after it has been used.
+    if (account_->SignedIn()) window->set_account_login_password("");
+  }
 }
 
 void GuiApplication::ToggleGalleryFullscreen() {

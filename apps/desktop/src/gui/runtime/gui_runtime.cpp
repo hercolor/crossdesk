@@ -1,4 +1,5 @@
 #include "runtime/gui_runtime.h"
+#include "signal_server_settings.h"
 
 #include <SDL3/SDL_timer.h>
 
@@ -238,6 +239,11 @@ bool GuiRuntime::PublishSharedIdentity(bool include_config) {
 int GuiRuntime::CreateConnectionPeer() {
   // Tick retries after the old peer's leave notification and socket shutdown.
   if (connection_peer_cleanup_.valid()) return 0;
+  // Wait for the first provisioning response; Tick retries while peer_ is null.
+  if (const auto [self_hosted, host, port] = GetSignalServerSettings(*config_center_);
+      host.empty() || port <= 0) {
+    return 0;
+  }
   {
     std::unique_lock lock(remote_sessions_mutex_);
     peer_events_ = std::make_shared<PeerEventHandler>(*this);

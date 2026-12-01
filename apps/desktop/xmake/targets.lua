@@ -344,6 +344,39 @@ function setup_targets()
         add_files("apps/desktop/tests/slint_popup_render_test.cpp")
         add_rules("crossdesk.slint_runtime")
 
+    target("slint_account_render_test")
+        set_kind("binary")
+        set_languages("c++20")
+        set_default(false)
+        if is_os("windows") then
+            add_cxxflags("/bigobj")
+        end
+        add_packages("slint")
+        add_deps("crossdesk_ui")
+        add_includedirs("apps/desktop/src/gui", "apps/desktop/src/gui/assets/localization")
+        add_files("apps/desktop/tests/slint_account_render_test.cpp")
+        add_rules("crossdesk.slint_runtime")
+
+    target("device_login_test")
+        set_kind("binary")
+        set_languages("c++20")
+        set_default(false)
+        add_packages("openssl3", "nlohmann_json")
+        add_deps("private_file", "rd_log")
+        add_includedirs("apps/desktop/src/gui", "deps/submodules/minirtc/src/api")
+        add_files("apps/desktop/tests/device_login_test.cpp",
+            "apps/desktop/src/gui/runtime/device_login.cpp",
+            "apps/desktop/src/gui/runtime/trusted_devices.cpp",
+            "apps/desktop/src/gui/runtime/device_identity_store.cpp")
+
+    -- Needs a running CrossDesk Server; see apps/desktop/tests/account_api_test.cpp.
+    target("account_api_test")
+        set_kind("binary")
+        set_default(false)
+        add_packages("cpp-httplib", "nlohmann_json")
+        add_deps("account_api")
+        add_files("apps/desktop/tests/account_api_test.cpp")
+
     target("version_checker_test")
         set_kind("binary")
         set_default(false)
@@ -670,6 +703,24 @@ function setup_targets()
             add_frameworks("Security", "CoreFoundation")
         end
 
+    target("account_api")
+        set_kind("object")
+        add_packages("cpp-httplib", "nlohmann_json")
+        add_deps("rd_log")
+        -- Build-time only; the same-named environment variable overrides it at run time.
+        local provision_url = get_config("CROSSDESK_PROVISION_URL") or ""
+        on_load(function ()
+            assert(provision_url == "" or provision_url:match("^https://[^/%s?@]+/?$"),
+                "CROSSDESK_PROVISION_URL must be an https://host[:port] URL")
+        end)
+        add_files("apps/desktop/src/account/*.cpp",
+            {defines = "CROSSDESK_PROVISION_URL=\"" .. provision_url .. "\""})
+        add_includedirs("apps/desktop/src", {public = true})
+        if is_os("macosx") then
+            add_defines("CPPHTTPLIB_USE_CERTS_FROM_MACOSX_KEYCHAIN")
+            add_frameworks("Security", "CoreFoundation")
+        end
+
     target("tools")
         set_kind("object")
         add_deps("rd_log", "desktop_common", "crossdesk_wire")
@@ -721,7 +772,8 @@ function setup_targets()
             "single_instance",
             "path_manager", "screen_capturer", "speaker_capturer",
             "device_controller", "thumbnail", "version_checker", "tools",
-            "crossdesk_wire", "crossdesk_file_browser", "privacy", "crossdesk_ui")
+            "crossdesk_wire", "crossdesk_file_browser", "privacy", "crossdesk_ui",
+            "account_api")
         add_files("apps/desktop/src/gui/render.cpp", "apps/desktop/src/gui/application/gui_application.cpp",
             "apps/desktop/src/gui/rendering/*.cpp",
             "apps/desktop/src/gui/runtime/*.cpp",
@@ -730,7 +782,8 @@ function setup_targets()
             "apps/desktop/src/platform/common/gui/service_status_runtime.cpp",
             "apps/desktop/src/gui/features/devices/*.cpp", "apps/desktop/src/gui/features/input/*.cpp",
             "apps/desktop/src/gui/features/clipboard/*.cpp", "apps/desktop/src/gui/features/file_transfer/*.cpp",
-            "apps/desktop/src/gui/features/settings/*.cpp", "apps/desktop/src/gui/features/gallery/*.cpp")
+            "apps/desktop/src/gui/features/settings/*.cpp", "apps/desktop/src/gui/features/gallery/*.cpp",
+            "apps/desktop/src/gui/features/account/*.cpp")
         -- Only these translation units consume the application version. Keep
         -- version changes out of the flags for media and the rest of the GUI.
         add_files("apps/desktop/src/gui/application/gui_application.cpp",

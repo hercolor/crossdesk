@@ -884,6 +884,47 @@ export component MainWindow inherits Window {
     callback reset-password(string) -> bool;
     callback format-remote-id(string) -> string;
     callback connect-requested(string);
+    // Accounts: controlling other devices requires a signed-in user when the
+    // server says so. Hosting this desktop never does.
+    in property <bool> account-gate;
+    in property <bool> account-signed-in;
+    in property <string> account-display-name;
+    in property <string> account-username;
+    in property <bool> account-busy;
+    in property <bool> account-registration: true;
+    in-out property <string> account-error;
+    in-out property <string> account-notice;
+    in-out property <bool> account-register-open;
+    in-out property <string> account-login-name;
+    in-out property <string> account-login-password;
+    private property <string> account-register-name;
+    private property <string> account-register-display-name;
+    private property <string> account-register-password;
+    private property <string> account-register-confirm;
+    private property <string> account-register-note;
+    private property <bool> account-register-mismatch;
+    callback account-login(string, string);
+    callback account-register(string, string, string, string);
+    callback account-logout();
+    function submit-account-login() {
+        if root.account-busy || root.account-login-name == "" || root.account-login-password == "" { return; }
+        root.account-login(root.account-login-name, root.account-login-password);
+    }
+    function submit-account-register() {
+        if root.account-busy { return; }
+        root.account-register-mismatch = root.account-register-password != root.account-register-confirm;
+        if root.account-register-mismatch { return; }
+        root.account-register(root.account-register-name, root.account-register-password,
+            root.account-register-display-name, root.account-register-note);
+    }
+    public function reset-account-register() {
+        root.account-register-name = "";
+        root.account-register-display-name = "";
+        root.account-register-password = "";
+        root.account-register-confirm = "";
+        root.account-register-note = "";
+        root.account-register-mismatch = false;
+    }
     callback recent-connect(string);
     callback recent-disconnect(string);
     callback recent-edit-alias(string, string);
@@ -1463,7 +1504,7 @@ export component MainWindow inherits Window {
             }
         }
         open-gallery-button := WorkbenchButton {
-            visible: !root.gallery-mode;
+            visible: !root.gallery-mode && !root.account-gate;
             x: root.ip-direct-enabled ? connection-mode-switch.x + connection-mode-switch.width + 8px : 20px;
             y: connection-mode-switch.y;
             width: 80px; height: 28px;
@@ -1868,7 +1909,7 @@ export component MainWindow inherits Window {
                         text <=> root.remote-id-input; font-size: root.lan-mode ? 18px : 24px; font-weight: 600; letter-spacing: root.lan-mode ? 0px : 1px;
                         input-type: root.lan-mode ? InputType.text : InputType.number; color: WorkbenchStyle.text;
                         accessible-label: root.lan-mode ? GalleryStrings.texts[234] : UiStrings.remote-id;
-                        enabled: !root.connection-pending && !root.lan-connecting;
+                        enabled: !root.account-gate && !root.connection-pending && !root.lan-connecting;
                         vertical-alignment: center;
                         selection-foreground-color: white; selection-background-color: WorkbenchStyle.accent;
                         edited => {
@@ -1894,14 +1935,85 @@ export component MainWindow inherits Window {
                     x: 16px; y: 158px; width: parent.width - 32px; height: 36px;
                     primary: true;
                     text: root.connection-pending || root.lan-connecting ? GalleryStrings.texts[56] : UiStrings.connect;
-                    enabled: !root.connection-pending && !root.lan-connecting;
+                    enabled: !root.account-gate && !root.connection-pending && !root.lan-connecting;
                     clicked => { root.submit-connection(); }
+                }
+                // Sign-in replaces the connection form until an account is active.
+                if root.account-gate: Rectangle {
+                    x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
+                    border-radius: UiRadius.surface;
+                    background: WorkbenchStyle.surface;
+                    TouchArea { }
+                    Text {
+                        x: 15px; y: 13px; width: parent.width - 30px - register-link.width - 8px; height: 24px;
+                        overflow: elide; text: GalleryStrings.texts[242];
+                        font-size: 16px; font-weight: 600; color: WorkbenchStyle.text;
+                    }
+                    register-link := Rectangle {
+                        visible: root.account-registration;
+                        x: parent.width - self.width - 15px; y: 15px; height: 20px;
+                        width: register-label.preferred-width;
+                        accessible-role: button;
+                        accessible-label: register-label.text;
+                        accessible-action-default => { register-touch.clicked(); }
+                        register-label := Text {
+                            width: parent.width; height: parent.height;
+                            text: GalleryStrings.texts[246];
+                            font-size: 12px; color: register-touch.has-hover ? #254cc0 : WorkbenchStyle.accent;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                        register-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            enabled: !root.account-busy;
+                            clicked => {
+                                root.account-error = "";
+                                root.account-notice = "";
+                                root.reset-account-register();
+                                root.account-register-open = true;
+                            }
+                        }
+                    }
+                    Text {
+                        x: 15px; y: 37px; width: parent.width - 30px; height: 18px;
+                        text: root.account-error != "" ? root.account-error
+                            : root.account-notice != "" ? root.account-notice
+                            : GalleryStrings.texts[243];
+                        font-size: 11px; overflow: elide;
+                        color: root.account-error != "" ? #be3d42
+                            : root.account-notice != "" ? WorkbenchStyle.success : WorkbenchStyle.muted;
+                    }
+                    account-name-field := RoundedLineEdit {
+                        x: 15px; y: 60px; width: parent.width - 30px; height: 34px;
+                        font-size: 13px;
+                        placeholder-text: GalleryStrings.texts[244];
+                        text <=> root.account-login-name;
+                        enabled: !root.account-busy;
+                        accepted => { account-password-field.focus(); }
+                    }
+                    account-password-field := RoundedLineEdit {
+                        x: 15px; y: 102px; width: parent.width - 30px; height: 34px;
+                        font-size: 13px;
+                        input-type: InputType.password;
+                        placeholder-text: UiStrings.password;
+                        text <=> root.account-login-password;
+                        enabled: !root.account-busy;
+                        accepted => { root.submit-account-login(); }
+                    }
+                    WorkbenchButton {
+                        x: 15px; y: 157px; width: parent.width - 30px; height: 36px;
+                        primary: true;
+                        text: root.account-busy ? GalleryStrings.texts[254] : GalleryStrings.texts[245];
+                        enabled: !root.account-busy && root.account-login-name != "" && root.account-login-password != "";
+                        clicked => { root.submit-account-login(); }
+                    }
                 }
             }
         }
 
         // Recent connections: previews, presence badges, and separate primary/overflow actions.
         recent-panel := TouchArea {
+            visible: !root.account-gate;
             y: 260px;
             height: parent.height - self.y;
             // This observer survives model resets that destroy hovered cards
@@ -2465,7 +2577,7 @@ export component MainWindow inherits Window {
     if !root.gallery-mode && root.menu-open: FlatSurface {
         x: menu-button.x + menu-button.width - self.width;
         y: menu-button.y + menu-button.height + 6px;
-        width: max(128px, max(menu-feedback-label.preferred-width, max(menu-settings-label.preferred-width,
+        width: max(root.account-signed-in ? 200px : 128px, max(menu-feedback-label.preferred-width, max(menu-settings-label.preferred-width,
                    max(menu-messages-label.preferred-width + (root.announcement-unread > 0 ? menu-message-badge.width + 8px : 0px),
                        menu-about-label.preferred-width + (root.update-available ? menu-update-badge.width + 8px : 0px)))) + 28px);
         height: application-menu-content.preferred-height;
@@ -2477,6 +2589,50 @@ export component MainWindow inherits Window {
         application-menu-content := VerticalLayout {
             padding: 6px;
             spacing: 0px;
+            if root.account-signed-in: Rectangle {
+                height: 44px;
+                accessible-role: text;
+                accessible-label: GalleryStrings.texts[258] + " " + root.account-display-name;
+                Text {
+                    x: 8px; y: 5px; width: parent.width - 16px; height: 16px;
+                    text: GalleryStrings.texts[258]; font-size: 11px; color: WorkbenchStyle.muted;
+                    overflow: elide; accessible-role: none;
+                }
+                Text {
+                    x: 8px; y: 22px; width: parent.width - 16px; height: 18px;
+                    text: root.account-display-name == "" ? root.account-username
+                        : root.account-display-name + " (" + root.account-username + ")";
+                    font-size: 12px; font-weight: 600; color: WorkbenchStyle.text;
+                    overflow: elide; accessible-role: none;
+                }
+            }
+            if root.account-signed-in: Rectangle {
+                height: 30px;
+                background: logout-touch.pressed ? WorkbenchStyle.pressed-surface
+                          : logout-touch.has-hover ? WorkbenchStyle.hover-surface : transparent;
+                border-radius: UiRadius.control;
+                animate background { duration: 120ms; }
+                accessible-role: button;
+                accessible-label: GalleryStrings.texts[251];
+                accessible-action-default => { logout-touch.clicked(); }
+                Text {
+                    x: 8px; height: parent.height;
+                    text: GalleryStrings.texts[251];
+                    color: WorkbenchStyle.text; font-size: 12px;
+                    vertical-alignment: center; accessible-role: none;
+                }
+                logout-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.menu-open = false; root.account-logout(); }
+                }
+            }
+            if root.account-signed-in: Rectangle {
+                height: 7px;
+                SurfaceSeparator {
+                    x: 8px; y: 3px; width: parent.width - 16px; height: 1px;
+                    outline-color: UiSurface.separator;
+                }
+            }
             menu-settings := Rectangle {
                 height: 30px;
                 background: settings-touch.pressed ? WorkbenchStyle.pressed-surface
@@ -2693,6 +2849,95 @@ export component MainWindow inherits Window {
     }
 
     // Reset password modal.
+    // Account registration; submissions wait for administrator approval.
+    if root.account-register-open: Rectangle {
+        background: #00000042;
+        z: 40;
+        TouchArea { }
+        DialogSurface {
+            x: (parent.width - self.width) / 2;
+            y: max(12px, (parent.height - self.height) / 2);
+            width: min(parent.width - 40px, 380px);
+            height: register-content.preferred-height;
+            register-content := VerticalLayout {
+                padding: 22px;
+                spacing: 10px;
+                Text {
+                    text: GalleryStrings.texts[246]; color: WorkbenchStyle.text;
+                    font-size: 15px; font-weight: 600;
+                }
+                Text {
+                    text: GalleryStrings.texts[252]; color: WorkbenchStyle.muted;
+                    font-size: 11px; wrap: word-wrap;
+                }
+                register-username := RoundedLineEdit {
+                    height: 32px; font-size: 13px;
+                    placeholder-text: GalleryStrings.texts[244] + " · " + GalleryStrings.texts[256];
+                    text <=> root.account-register-name;
+                    enabled: !root.account-busy;
+                    accepted => { register-display-name.focus(); }
+                    init => { self.focus(); }
+                }
+                register-display-name := RoundedLineEdit {
+                    height: 32px; font-size: 13px;
+                    placeholder-text: GalleryStrings.texts[247];
+                    text <=> root.account-register-display-name;
+                    enabled: !root.account-busy;
+                    accepted => { register-password.focus(); }
+                }
+                register-password := RoundedLineEdit {
+                    height: 32px; font-size: 13px;
+                    input-type: InputType.password;
+                    placeholder-text: UiStrings.password + " · " + GalleryStrings.texts[257];
+                    text <=> root.account-register-password;
+                    enabled: !root.account-busy;
+                    edited => { root.account-register-mismatch = false; }
+                    accepted => { register-confirm.focus(); }
+                }
+                register-confirm := RoundedLineEdit {
+                    height: 32px; font-size: 13px;
+                    input-type: InputType.password;
+                    placeholder-text: GalleryStrings.texts[248];
+                    text <=> root.account-register-confirm;
+                    enabled: !root.account-busy;
+                    edited => { root.account-register-mismatch = false; }
+                    accepted => { register-note.focus(); }
+                }
+                register-note := RoundedLineEdit {
+                    height: 32px; font-size: 13px;
+                    placeholder-text: GalleryStrings.texts[249];
+                    text <=> root.account-register-note;
+                    enabled: !root.account-busy;
+                    accepted => { root.submit-account-register(); }
+                }
+                if root.account-register-mismatch || root.account-error != "": Text {
+                    text: root.account-register-mismatch ? GalleryStrings.texts[253] : root.account-error;
+                    color: #b42318; font-size: 12px; wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: 12px; height: 34px;
+                    PrimaryButton {
+                        height: 34px; horizontal-stretch: 1;
+                        text: root.account-busy ? GalleryStrings.texts[255] : GalleryStrings.texts[250];
+                        enabled: !root.account-busy && root.account-register-name != ""
+                            && root.account-register-display-name != ""
+                            && root.account-register-password != "" && root.account-register-confirm != "";
+                        clicked => { root.submit-account-register(); }
+                    }
+                    SecondaryButton {
+                        height: 34px; horizontal-stretch: 1;
+                        text: UiStrings.cancel;
+                        clicked => {
+                            root.account-register-open = false;
+                            root.account-error = "";
+                            root.reset-account-register();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     if root.reset-password-open: Rectangle {
         background: #00000042;
         z: 40;
@@ -3375,34 +3620,10 @@ export component MainWindow inherits Window {
                                 checked <=> root.auto-virtual-display;
                             }
                         }
+                        // The server endpoint is provisioned; IP direct mode is not offered.
                         SettingsGroup {
-                            title: GalleryStrings.texts[116]; rows: 4;
-                            SettingsToggleRow {
-                                label: GalleryStrings.texts[117];
-                                checked <=> root.ip-direct-enabled-draft;
-                            }
-                            SettingsToggleRow {
-                                label: GalleryStrings.texts[206];
-                                checked <=> root.lan-listen-all-draft;
-                                enabled: root.ip-direct-enabled-draft;
-                            }
-                            SettingsToggleRow { label: UiStrings.force-relay; checked <=> root.force-relay-enabled; enabled: !root.settings-session-active; }
-                            SettingsToggleRow {
-                                label: UiStrings.self-hosted;
-                                label-reserve: self-host-edit.width + 84px;
-                                checked <=> root.self-hosted-enabled; enabled: !root.settings-session-active; divider: false;
-                                self-host-edit := SettingsButton {
-                                    x: parent.width - self.width - 60px; y: 4px;
-                                    width: self-host-edit-metrics.preferred-width + 24px; height: 28px;
-                                    text: GalleryStrings.texts[118];
-                                    enabled: !root.settings-session-active;
-                                    clicked => { root.self-host-settings-open = true; }
-                                    self-host-edit-metrics := Text {
-                                        visible: false; accessible-role: none;
-                                        text: parent.text; font-size: 12px;
-                                    }
-                                }
-                            }
+                            title: GalleryStrings.texts[116]; rows: 1;
+                            SettingsToggleRow { label: UiStrings.force-relay; checked <=> root.force-relay-enabled; enabled: !root.settings-session-active; divider: false; }
                         }
                         SettingsGroup {
                             title: GalleryStrings.texts[120];

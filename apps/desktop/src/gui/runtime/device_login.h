@@ -19,8 +19,12 @@ class TrustedDevices;
 // One signaling connection's application authentication, owned by its callbacks.
 class DeviceLogin {
  public:
+  // Controller identities (C-<id>) also present the signed-in account token.
   int Exchange(MiniRtcSignalExchangeStage stage, const nlohmann::json& message,
-               const TrustedDevices* identity, char* response, size_t capacity);
+               const TrustedDevices* identity, const std::string& account_token,
+               char* response, size_t capacity);
+  // True once after the server refused this connection's account token.
+  bool TakeAccountRejected() { return account_rejected_.exchange(false); }
   bool Pending() const { return phase_ != Phase::Idle; }
   bool UsedPassword() const { return used_password_; }
 
@@ -42,6 +46,7 @@ class DeviceLogin {
   std::string password_;
   Phase phase_ = Phase::Idle;
   bool used_password_ = false;
+  std::atomic<bool> account_rejected_{false};
 };
 }  // namespace crossdesk
 

@@ -7,7 +7,8 @@
 
 namespace crossdesk {
 int DeviceLogin::Exchange(MiniRtcSignalExchangeStage stage, const nlohmann::json& message,
-    const TrustedDevices* identity, char* response, size_t capacity) {
+    const TrustedDevices* identity, const std::string& account_token, char* response,
+    size_t capacity) {
   auto output = [&](const nlohmann::json& reply) {
     const auto text = reply.dump();
     if (text.empty() || text.size() > capacity) return -1;
@@ -27,6 +28,9 @@ int DeviceLogin::Exchange(MiniRtcSignalExchangeStage stage, const nlohmann::json
     request_["user_id"] = login.substr(0, at);
     if (at != std::string::npos) password_ = login.substr(at + 1);
     request_["device_key"] = {{"version", 1}, {"public_key", identity->PublicKey()}};
+    request_.erase("account_token");
+    if (login.rfind("C-", 0) == 0 && !account_token.empty())
+      request_["account_token"] = account_token;
     request_.erase("reconnect_token");
     request_.erase("reconnect_version");
     phase_ = Phase::AwaitingChallenge;
@@ -64,6 +68,9 @@ int DeviceLogin::Exchange(MiniRtcSignalExchangeStage stage, const nlohmann::json
       if (assigned.empty() || (!expected.empty() && assigned != expected)) return -1;
       recovery_ = Recovery::Idle;
     }
+    if (message.at("status") == "fail" &&
+        message.value("error_code", "") == "ACCOUNT_REQUIRED")
+      account_rejected_ = true;
     if (message.at("status") == "fail" &&
         message.value("error_code", "") == "AUTHENTICATION_FAILED" &&
         !request_.at("user_id").get_ref<const std::string&>().empty()) {

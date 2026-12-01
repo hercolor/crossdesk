@@ -4,6 +4,11 @@ function setup_options_and_dependencies(enable_dependencies)
         set_description("Ed25519 public key (64 lowercase hex characters); empty disables automatic installation")
     option_end()
 
+    option("CROSSDESK_PROVISION_URL")
+        set_showmenu(true)
+        set_description("https://host[:port] of the server that provides client configuration and accounts")
+    option_end()
+
     option("CROSSDESK_VERSION")
         set_default("1.7.8")
         set_showmenu(true)

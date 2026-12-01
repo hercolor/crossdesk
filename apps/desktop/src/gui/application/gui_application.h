@@ -61,6 +61,13 @@ private:
   void ShowMainWindow(const std::string& activation_token = {});
   bool MinimizeMainWindowToTray();
   void BindMainCallbacks(bool gallery_window = false);
+  // Accounts: sign-in UI, provisioning and the end of controller access.
+  void BindAccountCallbacks(bool gallery_window);
+  void PollAccount();
+  void SyncAccountUi();
+  void EndAccountControl();
+  std::string AccountMessage(const std::string& code, int retry_after) const;
+  int account_ui_language_ = -2;
   void BindTrustedDeviceCallbacks(bool gallery_window = false);
   void BindStreamCallbacks(StreamView& view);
   void Tick();

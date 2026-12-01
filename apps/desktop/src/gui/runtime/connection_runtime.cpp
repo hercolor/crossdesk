@@ -659,6 +659,11 @@ std::shared_ptr<GuiRuntime::RemoteSession> GuiRuntime::FindRemoteSession(
 int GuiRuntime::ConnectTo(const std::string& remote_id, const char* password,
                           bool remember_password, bool bypass_presence_check,
                           bool background) {
+  // Every controller entry point (UI, DeskHub, automation) passes here.
+  if (!AccountAllowsControl()) {
+    LOG_WARN("Sign in before connecting to [{}]", remote_id);
+    return -1;
+  }
   // Do not recreate a failed peer or send another probe during a server cooldown.
   if (const auto current = FindRemoteSession(remote_id);
       current && current->connection_auth_.Get().retry_after > 0) {

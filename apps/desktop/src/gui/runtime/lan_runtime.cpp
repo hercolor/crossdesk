@@ -164,7 +164,8 @@ void GuiRuntime::TickLan() {
 }
 void GuiRuntime::ConnectLan(const std::string& address, unsigned port,
                             std::string password, bool remember_password, bool background) {
-  if (!LanAvailable() || (lan_connecting_ && !lan_connecting_->closing))
+  if (!AccountAllowsControl() || !LanAvailable() ||
+      (lan_connecting_ && !lan_connecting_->closing))
     return;
   try {
     auto props = std::make_shared<RemoteSession>();
