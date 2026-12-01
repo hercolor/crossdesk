@@ -8,7 +8,7 @@ while read -r account uid; do
     [[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 500 && "$account" != nobody ]] || continue
     /usr/bin/sudo -n -H -u "#$uid" -- /bin/sh -c '
         if [ -f "$HOME/.cache/TTRemote/config.ini" ] ||
-           [ -f "$HOME/Library/LaunchAgents/CrossDesk.plist" ]; then
+           [ -f "$HOME/Library/LaunchAgents/TTRemote.plist" ]; then
             exec "$1" --autostart-migrate
         fi' sh "$executable" ||
         echo "CrossDesk will retry startup migration on the next launch for $account." >&2

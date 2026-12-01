@@ -359,7 +359,7 @@ int main(int argc, char* argv[]) {
     const auto config = paths.GetCachePath() / "config.ini";
     std::error_code error;
     if (!std::filesystem::exists(config, error))
-      return !error && crossdesk::platform::MigrateLegacyAutostart("CrossDesk") ? 0 : 1;
+      return !error && crossdesk::platform::MigrateLegacyAutostart("TTRemote") ? 0 : 1;
     crossdesk::platform::SingleInstanceGuard client;
     std::string reason;
     const auto acquired = client.TryAcquire(crossdesk::platform::InstanceRole::kClient, reason);
@@ -460,7 +460,7 @@ int main(int argc, char* argv[]) {
     const bool success =
         std::strcmp(argv[1], "--autostart-migrate") == 0
             ? crossdesk::MigrateServiceAutostart(false)
-            : crossdesk::platform::RemoveInstalledAutostart("CrossDesk");
+            : crossdesk::platform::RemoveInstalledAutostart("TTRemote");
     return success ? 0 : 1;
   }
   if (argc == 2 &&

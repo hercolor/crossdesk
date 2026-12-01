@@ -208,6 +208,28 @@ jobs:
         shell: pwsh
         run: '& "${{ github.workspace }}\apps\desktop\scripts\windows\pkg_x64.ps1" $env:VERSION'
 
+      - name: Smoke-test installer
+        shell: pwsh
+        run: |
+          $installer = "${{ github.workspace }}\apps\desktop\scripts\windows\ttremote-win-x64-$env:VERSION.exe"
+          $install = Start-Process $installer -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installer exited with $($install.ExitCode)" }
+          # NSIS is 32-bit, so HKLM writes land in the WOW6432Node view.
+          $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\TTRemote'
+          $entry = Get-ItemProperty $key
+          Write-Host "DisplayName: $($entry.DisplayName)  InstallLocation: $($entry.InstallLocation)"
+          if ($entry.DisplayName -ne 'TT远程') { throw "Unexpected display name: $($entry.DisplayName)" }
+          $dir = $entry.InstallLocation
+          foreach ($file in 'TTRemote.exe', 'crossdesk_service.exe', 'uninstall.exe') {
+            if (!(Test-Path (Join-Path $dir $file))) { throw "Missing installed file: $file" }
+          }
+          $service = Get-Service TTRemoteService
+          Write-Host "Service: $($service.Name) [$($service.DisplayName)] $($service.Status)"
+          $remove = Start-Process (Join-Path $dir 'uninstall.exe') -ArgumentList '/S', "_?=$dir" -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "Uninstaller exited with $($remove.ExitCode)" }
+          if (Get-Service TTRemoteService -ErrorAction SilentlyContinue) { throw 'Service still registered after uninstall' }
+          if (Test-Path $key) { throw 'Uninstall entry still present' }
+
       - name: Build portable
         run: |
           xmake f --CROSSDESK_VERSION=${{ env.VERSION }} --CROSSDESK_PROVISION_URL=${{ env.PROVISION_URL }} --USE_CUDA=true --CROSSDESK_PORTABLE=true -y
@@ -220,7 +242,7 @@ jobs:
           $portableDir = "${{ github.workspace }}\portable"
           New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
           $files = @(
-            @("crossdesk.exe", "CrossDesk.exe"),
+            @("TTRemote.exe", "TTRemote.exe"),
             @("crossdesk_service.exe", "crossdesk_service.exe"),
             @("crossdesk_session_helper.exe", "crossdesk_session_helper.exe"),
             @("crossdesk_privacy_cursor_helper.exe", "crossdesk_privacy_cursor_helper.exe"),
@@ -236,14 +258,14 @@ jobs:
           $driverDir = Join-Path $buildDir "usbmmidd_v2"
           if (!(Test-Path (Join-Path $driverDir "deviceinstaller64.exe"))) { throw "Missing usbmmidd_v2 driver: $driverDir" }
           Copy-Item $driverDir (Join-Path $portableDir "usbmmidd_v2") -Recurse -Force
-          Compress-Archive -Path "$portableDir\*" -DestinationPath "${{ github.workspace }}\crossdesk-win-x64-portable-${{ env.VERSION }}.zip"
+          Compress-Archive -Path "$portableDir\*" -DestinationPath "${{ github.workspace }}\ttremote-win-x64-portable-${{ env.VERSION }}.zip"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ttremote-windows-x64-${{ env.VERSION }}
           path: |
-            ${{ github.workspace }}/apps/desktop/scripts/windows/crossdesk-win-x64-${{ env.VERSION }}.exe
-            ${{ github.workspace }}/crossdesk-win-x64-portable-${{ env.VERSION }}.zip
+            ${{ github.workspace }}/apps/desktop/scripts/windows/ttremote-win-x64-${{ env.VERSION }}.exe
+            ${{ github.workspace }}/ttremote-win-x64-portable-${{ env.VERSION }}.zip
           if-no-files-found: error
 
   macos:

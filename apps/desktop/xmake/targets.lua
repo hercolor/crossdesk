@@ -902,6 +902,10 @@ function setup_targets()
 
     target("crossdesk")
         set_kind("binary")
+        if is_os("windows") then
+            -- The installer, portable package, service and updater all expect this name.
+            set_basename("TTRemote")
+        end
         add_deps("rd_log", "desktop_common", "gui", "single_instance")
         if not is_config("CROSSDESK_PORTABLE", true) then
             add_deps("crossdesk_updater", {inherit = false})

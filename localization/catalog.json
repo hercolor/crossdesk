@@ -6399,18 +6399,18 @@
       "he": "תצורת השרת לא תקינה"
     },
     "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。": {
-      "zh-Hans": "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
-      "en": "Service installation failed. Make sure CrossDesk.exe, crossdesk_service.exe, and crossdesk_session_helper.exe are in the same portable folder, then approve the administrator prompt.",
-      "ru": "Не удалось установить службу. Убедитесь, что CrossDesk.exe, crossdesk_service.exe и crossdesk_session_helper.exe находятся в одной папке портативной версии, затем подтвердите запрос прав администратора.",
-      "zh-Hant": "服務安裝失敗。請確認 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位於同一便攜目錄中，並在系統彈窗中允許管理員許可權。",
-      "ja": "サービスのインストールに失敗しました。CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe が同じポータブル フォルダー内にあることを確認し、管理者プロンプトを承認します。",
-      "ko": "서비스 설치에 실패했습니다.CrossDesk.exe, crossdesk_service.exe 및 crossdesk_session_helper.exe가 동일한 휴대용 폴더에 있는지 확인한 다음 관리자 프롬프트를 승인하십시오.",
-      "de": "Die Installation des Dienstes ist fehlgeschlagen. Stellen Sie sicher, dass sich CrossDesk.exe, crossdesk_service.exe und crossdesk_session_helper.exe im selben tragbaren Ordner befinden, und genehmigen Sie dann die Administratoraufforderung.",
-      "fr": "L'installation du service a échoué. Assurez-vous que CrossDesk.exe, crossdesk_service.exe et crossdesk_session_helper.exe se trouvent dans le même dossier portable, puis approuvez l'invite de l'administrateur.",
-      "es": "Error en la instalación del servicio. Asegúrese de que CrossDesk.exe, crossdesk_service.exe y crossdesk_session_helper.exe estén en la misma carpeta portátil y luego apruebe el mensaje del administrador.",
-      "pt-BR": "Falha na instalação do serviço. Certifique-se de que CrossDesk.exe, crossdesk_service.exe e crossdesk_session_helper.exe estejam na mesma pasta portátil e aprove o prompt do administrador.",
-      "tr": "Hizmet kurulamadı. CrossDesk.exe, crossdesk_service.exe ve crossdesk_session_helper.exe dosyalarının aynı taşınabilir klasörde olduğunu kontrol edin ve sistem isteminde yönetici izni verin.",
-      "he": "התקנת השירות נכשלה. צריך לוודא שהקבצים CrossDesk.exe, crossdesk_service.exe ו-crossdesk_session_helper.exe נמצאים באותה תיקייה ניידת, ולאשר את בקשת הרשאות המנהל."
+      "zh-Hans": "服务安装失败。请确认 TTRemote.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
+      "en": "Service installation failed. Make sure TTRemote.exe, crossdesk_service.exe, and crossdesk_session_helper.exe are in the same portable folder, then approve the administrator prompt.",
+      "ru": "Не удалось установить службу. Убедитесь, что TTRemote.exe, crossdesk_service.exe и crossdesk_session_helper.exe находятся в одной папке портативной версии, затем подтвердите запрос прав администратора.",
+      "zh-Hant": "服務安裝失敗。請確認 TTRemote.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位於同一便攜目錄中，並在系統彈窗中允許管理員許可權。",
+      "ja": "サービスのインストールに失敗しました。TTRemote.exe、crossdesk_service.exe、crossdesk_session_helper.exe が同じポータブル フォルダー内にあることを確認し、管理者プロンプトを承認します。",
+      "ko": "서비스 설치에 실패했습니다.TTRemote.exe, crossdesk_service.exe 및 crossdesk_session_helper.exe가 동일한 휴대용 폴더에 있는지 확인한 다음 관리자 프롬프트를 승인하십시오.",
+      "de": "Die Installation des Dienstes ist fehlgeschlagen. Stellen Sie sicher, dass sich TTRemote.exe, crossdesk_service.exe und crossdesk_session_helper.exe im selben tragbaren Ordner befinden, und genehmigen Sie dann die Administratoraufforderung.",
+      "fr": "L'installation du service a échoué. Assurez-vous que TTRemote.exe, crossdesk_service.exe et crossdesk_session_helper.exe se trouvent dans le même dossier portable, puis approuvez l'invite de l'administrateur.",
+      "es": "Error en la instalación del servicio. Asegúrese de que TTRemote.exe, crossdesk_service.exe y crossdesk_session_helper.exe estén en la misma carpeta portátil y luego apruebe el mensaje del administrador.",
+      "pt-BR": "Falha na instalação do serviço. Certifique-se de que TTRemote.exe, crossdesk_service.exe e crossdesk_session_helper.exe estejam na mesma pasta portátil e aprove o prompt do administrador.",
+      "tr": "Hizmet kurulamadı. TTRemote.exe, crossdesk_service.exe ve crossdesk_session_helper.exe dosyalarının aynı taşınabilir klasörde olduğunu kontrol edin ve sistem isteminde yönetici izni verin.",
+      "he": "התקנת השירות נכשלה. צריך לוודא שהקבצים TTRemote.exe, crossdesk_service.exe ו-crossdesk_session_helper.exe נמצאים באותה תיקייה ניידת, ולאשר את בקשת הרשאות המנהל."
     },
     "服务已安装并启动": {
       "zh-Hans": "服务已安装并启动",
