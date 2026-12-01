@@ -42,7 +42,7 @@ bool IsDeveloperIdProcess() {
 }
 
 bool KnownBundleId(const std::string& value) {
-  return value == "cn.crossdesk.app" || value == "cn.crossdesk.CrossDesk" ||
+  return value == "cc.macshop.ttremote" || value == "cn.crossdesk.app" || value == "cn.crossdesk.CrossDesk" ||
          value == "com.crossdesk.app" || value == "com.crossdesk.CrossDesk" ||
          value == "com.kunkundi.crossdesk" || value == "com.kunkundi.CrossDesk";
 }

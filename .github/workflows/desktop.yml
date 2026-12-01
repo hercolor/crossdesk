@@ -322,7 +322,7 @@ jobs:
         shell: bash
         run: |
           ${{ matrix.package_script }} "${VERSION}"
-          file="crossdesk-macos-${{ matrix.arch }}-${VERSION}.pkg"
+          file="ttremote-macos-${{ matrix.arch }}-${VERSION}.pkg"
           dir="$(mktemp -d "${RUNNER_TEMP}/pkg.XXXXXX")"
           pkgutil --expand-full "${file}" "${dir}/expanded"
           app="$(find "${dir}/expanded" -type d -name '*.app' -print -quit)"
@@ -331,7 +331,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}
-          path: crossdesk-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg
+          path: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg
           if-no-files-found: error
 
   release:
