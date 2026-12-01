@@ -65,7 +65,7 @@ bool ApplyServiceAutostart(StartupChange change, std::string& error) {
     error = "Could not read the unattended startup preference";
     return false;
   }
-  PathManager paths("CrossDesk");
+  PathManager paths("TTRemote");
   const auto config = paths.GetCachePath() / "config.ini";
   if (migrate) {
     // A machine-level decision (including a later CLI disable) supersedes the
@@ -91,7 +91,7 @@ bool ApplyServiceAutostart(StartupChange change, std::string& error) {
     CSimpleIniA legacy;
     legacy.SetUnicode(true);
     if (legacy.LoadFile(config.c_str()) < 0) {
-      error = "Could not read the previous CrossDesk settings";
+      error = "Could not read the previous TT Remote settings";
       return false;
     }
     // SimpleIni's generic boolean reader also accepts truncated or malformed

@@ -224,9 +224,9 @@ keepMachineProfile:
     ; Delete remembered install dir
     DeleteRegKey HKCU "Software\${PRODUCT_NAME}"
 
-    ; Recursively delete CrossDesk folder in user AppData
-    RMDir /r "$APPDATA\CrossDesk"
-    RMDir /r "$LOCALAPPDATA\CrossDesk"
+    ; Recursively delete the TTRemote folder in user AppData
+    RMDir /r "$APPDATA\TTRemote"
+    RMDir /r "$LOCALAPPDATA\TTRemote"
 SectionEnd
 
 ; ------ Functions ------

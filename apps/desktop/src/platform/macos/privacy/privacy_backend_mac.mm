@@ -134,7 +134,7 @@ void SyncPrivacyDisplays(WindowState& state, NSArray<NSScreen*>* screens) {
         [NSString stringWithUTF8String:(text.allow_local_unlock ? text.unlock_hint : text.locked_hint).c_str()],
         text.allow_local_unlock, text.black_screen);
     if (!content) {
-      state.failure = "Could not load the CrossDesk privacy screen logo";
+      state.failure = "Could not load the TT Remote privacy screen logo";
       return;
     }
     auto* cover = MakePanel(frame, CGWindowLevelForKey(kCGScreenSaverWindowLevelKey) + 1);
@@ -323,7 +323,7 @@ class MacPrivacyBackend final : public PrivacyBackend {
         if (!UpdateMacPrivacyCoverView(monitor.cover.contentView,
             [NSString stringWithUTF8String:(text.allow_local_unlock ? text.unlock_hint : text.locked_hint).c_str()],
             text.allow_local_unlock, text.black_screen)) {
-          state->failure = "Could not load the CrossDesk privacy screen logo";
+          state->failure = "Could not load the TT Remote privacy screen logo";
           break;
         }
       }

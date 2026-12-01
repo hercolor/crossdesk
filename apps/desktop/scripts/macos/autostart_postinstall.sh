@@ -7,7 +7,7 @@ executable="${2%/}/CrossDesk.app/Contents/MacOS/CrossDesk"
 while read -r account uid; do
     [[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 500 && "$account" != nobody ]] || continue
     /usr/bin/sudo -n -H -u "#$uid" -- /bin/sh -c '
-        if [ -f "$HOME/.cache/CrossDesk/config.ini" ] ||
+        if [ -f "$HOME/.cache/TTRemote/config.ini" ] ||
            [ -f "$HOME/Library/LaunchAgents/CrossDesk.plist" ]; then
             exec "$1" --autostart-migrate
         fi' sh "$executable" ||

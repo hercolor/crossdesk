@@ -12,8 +12,8 @@
 namespace crossdesk::platform {
 namespace {
 
-constexpr const char* kInstalledExecutable = "/usr/lib/crossdesk/crossdesk-bin";
-constexpr const char* kInstalledLauncher = "/usr/bin/crossdesk";
+constexpr const char* kInstalledExecutable = "/usr/lib/ttremote/ttremote-bin";
+constexpr const char* kInstalledLauncher = "/usr/bin/ttremote";
 
 std::string LoginCommand(const std::string& executable) {
   std::string command = "Exec=\"";
@@ -93,7 +93,7 @@ bool EnableAutostart(const std::string& app_name,
       "X-GNOME-Autostart-enabled=true\n"
       "Terminal=false\n"
       "StartupNotify=false\n"
-      "Name=" + app_name + "\n");
+      "Name=TT远程\n");
 }
 
 bool MigrateLegacyAutostart(const std::string& app_name) {

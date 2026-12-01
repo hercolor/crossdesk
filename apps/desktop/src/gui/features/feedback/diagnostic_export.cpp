@@ -127,7 +127,7 @@ std::string Platform() {
 }  // namespace
 
 std::string DiagnosticFileName() {
-  return "CrossDesk-diagnostics-" +
+  return "TTRemote-diagnostics-" +
          TimeText(std::time(nullptr), "%Y%m%d-%H%M%S") + ".zip";
 }
 
@@ -207,7 +207,7 @@ ExportResult ExportDiagnostics(const std::filesystem::path& application_logs,
   if (entries.empty()) return {ExportError::no_logs};
   const auto& identity = GetBuildIdentity();
   std::string info =
-      "CrossDesk diagnostics\nVersion: " + version +
+      "TT Remote diagnostics\nVersion: " + version +
       "\nCrossDesk commit: " + identity.crossdesk_revision +
       "\nCrossDesk source state: " + identity.crossdesk_state +
       "\nMiniRTC commit: " + identity.minirtc_revision +
