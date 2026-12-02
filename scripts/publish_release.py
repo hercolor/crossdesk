@@ -29,6 +29,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True  # keep .github/scripts free of __pycache__
 sys.path.insert(0, str(ROOT / ".github" / "scripts"))
 import update_version_manifest as manifest  # noqa: E402
 
