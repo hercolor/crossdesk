@@ -32,7 +32,12 @@ Artifact VerifyEnvelope(const std::string& envelope, const std::string& public_k
                         const std::string& current_version);
 std::string PublicKey();
 std::string BuildVersion();
+// Build-time https://host[:port] of the download server, or empty.
+std::string DownloadOrigin();
+// Download page (the origin with a trailing slash), or empty when not configured.
+std::string DownloadPage();
 std::string PlatformKey(const fs::path& executable, bool portable = false);
+// The verified package URL from the manifest, otherwise DownloadPage().
 std::string DownloadUrl(const std::string& manifest, const std::string& platform,
                         const std::string& version);
 std::string SignedDownload(const std::string& manifest, const std::string& platform);

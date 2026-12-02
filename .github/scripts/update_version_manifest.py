@@ -12,7 +12,8 @@ import subprocess
 import tempfile
 
 
-DOWNLOAD_BASE = "https://downloads.crossdesk.cn/"
+# Origin of the TT远程 download server; must match CROSSDESK_DOWNLOAD_URL in clients.
+DOWNLOAD_BASE = os.environ.get("TTREMOTE_DOWNLOAD_URL", "https://uuyc.macshop.cc:9098").rstrip("/") + "/"
 ARTIFACTS = {
     "windows-x64": ("win-x64", "exe"),
     "windows-x64-portable": ("win-x64-portable", "zip"),
@@ -30,7 +31,7 @@ def sign_update(payload, private_key, expected_public_key):
     """Sign exact UTF-8 JSON bytes using a PEM Ed25519 key, never shell text."""
     if not re.fullmatch(r"[0-9a-f]{64}", expected_public_key):
         raise ValueError("CROSSDESK_UPDATE_PUBLIC_KEY must contain 64 lowercase hex characters")
-    with tempfile.TemporaryDirectory(prefix="crossdesk-sign-") as directory:
+    with tempfile.TemporaryDirectory(prefix="ttremote-sign-") as directory:
         root = Path(directory)
         key = root / "key.pem"
         key.write_text(private_key, encoding="utf-8")
@@ -95,7 +96,8 @@ def release_order(metadata):
     return numbers + (0,) * (4 - len(numbers)) + (patch,)
 
 
-def artifact_downloads(directory):
+def artifact_downloads(directory, base=None):
+    base = base or DOWNLOAD_BASE
     downloads = {}
     private_key = os.environ.get("CROSSDESK_UPDATE_PRIVATE_KEY", "")
     public_key = os.environ.get("CROSSDESK_UPDATE_PUBLIC_KEY", "")
@@ -103,7 +105,7 @@ def artifact_downloads(directory):
         if not path.is_file():
             continue
         for key, (prefix, extension) in ARTIFACTS.items():
-            match = re.fullmatch(rf"crossdesk-{prefix}-v([0-9][0-9.\-]*)\.{extension}", path.name)
+            match = re.fullmatch(rf"ttremote-{prefix}-v([0-9][0-9.\-]*)\.{extension}", path.name)
             if not match:
                 continue
             metadata = version_info(match[1])
@@ -115,7 +117,7 @@ def artifact_downloads(directory):
                 # Older releases may retain their unsigned APK after adding a signed one.
                 if "-unsigned-" in path.name:
                     continue
-            downloads[key] = {"url": DOWNLOAD_BASE + path.name, "filename": path.name,
+            downloads[key] = {"url": base + path.name, "filename": path.name,
                               "version": metadata["version"], "releaseDate": metadata["releaseDate"]}
             with path.open("rb") as artifact:
                 hasher = hashlib.sha256()
@@ -126,7 +128,7 @@ def artifact_downloads(directory):
             if private_key and key.startswith(("windows-", "macos-", "linux-")) and "portable" not in key:
                 payload = json.dumps({
                     "schema": 1, "platform": key, "version": metadata["version"],
-                    "url": DOWNLOAD_BASE + path.name, "filename": path.name,
+                    "url": base + path.name, "filename": path.name,
                     "size": path.stat().st_size, "sha256": digest,
                 }, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
                 downloads[key]["update"] = sign_update(payload, private_key, public_key)

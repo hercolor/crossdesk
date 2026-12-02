@@ -397,6 +397,14 @@ function setup_targets()
         add_deps("version_checker")
         add_files("apps/desktop/tests/update_checker_test.cpp")
 
+    -- Optional argument: a version.json to verify against the built-in key.
+    target("update_core_test")
+        set_kind("binary")
+        set_default(false)
+        add_packages("openssl3", "nlohmann_json")
+        add_deps("updater_core")
+        add_files("apps/desktop/tests/update_core_test.cpp")
+
     target("privacy")
         set_kind("object")
         add_deps("rd_log", "crossdesk_wire")
@@ -655,12 +663,16 @@ function setup_targets()
         add_includedirs("apps/desktop/src", {public = true})
         local update_key = get_config("CROSSDESK_UPDATE_PUBLIC_KEY") or
             os.getenv("CROSSDESK_UPDATE_PUBLIC_KEY") or ""
+        local download_url = (get_config("CROSSDESK_DOWNLOAD_URL") or ""):gsub("/$", "")
         on_load(function ()
             assert(update_key == "" or (#update_key == 64 and update_key:match("^[0-9a-f]+$")),
                 "CROSSDESK_UPDATE_PUBLIC_KEY must be a 32-byte lowercase hex Ed25519 public key")
+            assert(download_url == "" or download_url:match("^https://[^/%s?@\"]+$"),
+                "CROSSDESK_DOWNLOAD_URL must be an https://host[:port] URL")
         end)
         add_files("apps/desktop/src/updater/update_core.cpp",
-            {defines = {version_define, "CROSSDESK_UPDATE_PUBLIC_KEY=\"" .. update_key .. "\""}})
+            {defines = {version_define, "CROSSDESK_UPDATE_PUBLIC_KEY=\"" .. update_key .. "\"",
+                        "CROSSDESK_DOWNLOAD_URL=\"" .. download_url .. "\""}})
         if is_os("windows") then
             add_files("apps/desktop/src/platform/windows/updater/*.cpp")
             add_syslinks("Advapi32", "Shell32", "Ole32", {public = true})

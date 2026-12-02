@@ -14,6 +14,8 @@ Unicode true
 !define APP_EXE "TTRemote.exe"
 !define UNINSTALL_REG_KEY "TTRemote"
 !define PRODUCT_SERVICE_NAME "TTRemoteService"
+; Registry root the application itself writes (kept from CrossDesk).
+!define APP_REG_ROOT "Software\CrossDesk"
 
 ; Installer icon path
 !define MUI_ICON "${__FILEDIR__}\..\..\resources\windows\crossdesk.ico"
@@ -66,7 +68,8 @@ VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) TT Remote and CrossDe
 VIAddVersionKey /LANG=2052 "OriginalFilename" "ttremote-win-x64-${PRODUCT_VERSION}.exe"
 VIAddVersionKey /LANG=2052 "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${PRODUCT_VERSION}"
-InstallDir "$PROGRAMFILES\${APP_ID}"
+; 64-bit application; an upgrade keeps the remembered or updater-supplied /D directory.
+InstallDir "$PROGRAMFILES64\${APP_ID}"
 InstallDirRegKey HKCU "Software\${APP_ID}" "InstallDir"
 ShowInstDetails show
 
@@ -281,7 +284,7 @@ Function RegisterInstalledService
     ; Preserve an existing unattended opt-in and resume it after upgrades.
     ; A fresh install still registers the ordinary on-demand lock-screen service.
     SetRegView 64
-    ReadRegDWORD $1 HKLM "Software\CrossDesk\Unattended" "Enabled"
+    ReadRegDWORD $1 HKLM "${APP_REG_ROOT}\Unattended" "Enabled"
     SetRegView 32
     ${If} $1 = 1
         ExecWait '"$INSTDIR\${APP_EXE}" --service-start' $0
@@ -301,7 +304,7 @@ FunctionEnd
 Function un.UnregisterInstalledService
     ; Also disarm unattended startup when removal must fall back to sc.exe.
     SetRegView 64
-    DeleteRegKey HKLM "Software\CrossDesk\Unattended"
+    DeleteRegKey HKLM "${APP_REG_ROOT}\Unattended"
     SetRegView 32
     IfFileExists "$INSTDIR\${APP_EXE}" 0 unregister_with_sc
 
@@ -346,7 +349,7 @@ Function un.RemoveUsbmmiddDriver
 
     SetRegView 64
     ClearErrors
-    ReadRegDWORD $0 HKLM "Software\${PRODUCT_NAME}" "UsbmmiddDriverInstalled"
+    ReadRegDWORD $0 HKLM "${APP_REG_ROOT}" "UsbmmiddDriverInstalled"
     ${If} ${Errors}
     ${OrIf} $0 != 1
         SetRegView lastused
@@ -374,8 +377,8 @@ unplug_loop:
     ${EndIf}
     SetOutPath "$TEMP"
 
-    DeleteRegValue HKLM "Software\${PRODUCT_NAME}" "UsbmmiddDriverInstalled"
-    DeleteRegKey /ifempty HKLM "Software\${PRODUCT_NAME}"
+    DeleteRegValue HKLM "${APP_REG_ROOT}" "UsbmmiddDriverInstalled"
+    DeleteRegKey /ifempty HKLM "${APP_REG_ROOT}"
     SetRegView lastused
 
 done:

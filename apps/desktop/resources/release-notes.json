@@ -1,86 +1,74 @@
 {
   "zh-CN": [
-    "连接支持高帧率的被控端时，可在画面设置中选择 120 或 144 FPS。",
-    "桌面端在两端均支持时优先使用 H.265。兼容的浏览器也可接收 H.265 或 AV1 画面。",
-    "在 DeskHub 中可输入 IP 地址或域名，直接添加并连接设备。",
-    "移动端支持外接键盘和鼠标，也可将多点触控传给支持触控的被控端。",
-    "自动开启隐私屏幕和断开连接时锁屏现默认关闭，可在设置中分别开启。"
+    "发起远程控制前需登录账号。新用户可在客户端提交注册，管理员审核通过后即可使用；被控端无需登录。",
+    "服务器地址和中继配置由 TT远程 服务器自动下发，无需手动设置。",
+    "客户端会从 TT远程 服务器检查并安装更新。",
+    "已移除 IP 直连和自定义服务器设置，请使用设备 ID 和密码连接。"
   ],
   "en-US": [
-    "When the host supports high frame rates, you can select 120 or 144 FPS in the session’s video settings.",
-    "Desktop sessions prefer H.265 when both devices support it. Compatible browsers can also receive H.265 or AV1 video.",
-    "In DeskHub, enter an IP address or hostname to add a device and connect to it directly.",
-    "On mobile, you can use an external keyboard and mouse or send multi-touch input to a compatible host.",
-    "The automatic privacy screen and locking the host on disconnect are now off by default. You can enable either option in Settings."
+    "Sign in to your account before controlling another device. New users can register in the app and start once an administrator approves the account. Hosts don’t need to sign in.",
+    "The TT Remote server provides the server address and relay settings automatically, so there is nothing to configure.",
+    "Updates are checked for and installed from the TT Remote server.",
+    "Direct IP connections and custom server settings have been removed. Connect with the device ID and password."
   ],
   "zh-Hant": [
-    "連線至支援高幀率的被控端時，可在畫面設定中選擇 120 或 144 FPS。",
-    "兩端皆支援時，桌面端會優先使用 H.265。相容的瀏覽器也能接收 H.265 或 AV1 畫面。",
-    "在 DeskHub 中輸入 IP 位址或主機名稱，即可新增裝置並直接連線。",
-    "行動裝置支援外接鍵盤和滑鼠，也能將多點觸控輸入傳送至相容的被控端。",
-    "自動開啟隱私畫面和中斷連線時鎖定螢幕現已預設關閉，可在設定中分別開啟。"
+    "發起遠端控制前需登入帳號。新使用者可在用戶端提交註冊，經管理員審核通過後即可使用；被控端無需登入。",
+    "伺服器位址與中繼設定由 TT遠程 伺服器自動下發，無需手動設定。",
+    "用戶端會從 TT遠程 伺服器檢查並安裝更新。",
+    "已移除 IP 直連與自訂伺服器設定，請使用裝置 ID 和密碼連線。"
   ],
   "ru-RU": [
-    "Если удалённое устройство поддерживает высокую частоту кадров, в настройках изображения можно выбрать 120 или 144 кадра/с.",
-    "Настольный клиент предпочитает H.265, когда его поддерживают оба устройства. Совместимые браузеры также могут принимать видео в H.265 или AV1.",
-    "В DeskHub можно ввести IP-адрес или имя хоста, чтобы добавить устройство и подключиться к нему напрямую.",
-    "На мобильном устройстве можно использовать внешнюю клавиатуру и мышь, а также передавать мультитач-ввод на совместимое удалённое устройство.",
-    "Автоматическое включение экрана конфиденциальности и блокировка при отключении теперь по умолчанию выключены. Эти функции можно включить по отдельности в настройках."
+    "Чтобы управлять другим устройством, войдите в учётную запись. Новые пользователи регистрируются в приложении и получают доступ после одобрения администратором. Управляемым устройствам вход не нужен.",
+    "Адрес сервера и параметры ретрансляции автоматически предоставляет сервер TT Remote — ничего настраивать не нужно.",
+    "Обновления проверяются и устанавливаются с сервера TT Remote.",
+    "Прямые подключения по IP и настройки собственного сервера удалены. Подключайтесь по ID устройства и паролю."
   ],
   "ja": [
-    "接続先が高フレームレートに対応している場合、セッションの映像設定で 120 FPS または 144 FPS を選択できます。",
-    "デスクトップ版では、両方の端末が対応していれば H.265 を優先します。対応ブラウザーでも H.265 または AV1 の映像を受信できます。",
-    "DeskHub で IP アドレスまたはホスト名を入力して、デバイスを追加し、直接接続できるようになりました。",
-    "モバイル版では外付けキーボードとマウスを使用でき、対応する接続先にはマルチタッチ入力も送信できます。",
-    "プライバシースクリーンの自動有効化と切断時の画面ロックは、既定でオフになりました。設定で個別に有効にできます。"
+    "他のデバイスを操作するには、アカウントへのサインインが必要です。新規ユーザーはアプリから登録でき、管理者の承認後に利用できます。操作される側のデバイスはサインイン不要です。",
+    "サーバーアドレスとリレー設定は TT Remote サーバーから自動で配信されるため、設定は不要です。",
+    "アップデートは TT Remote サーバーから確認・インストールされます。",
+    "IP アドレスによる直接接続とカスタムサーバーの設定は削除されました。デバイス ID とパスワードで接続してください。"
   ],
   "ko": [
-    "원격 기기가 높은 프레임 속도를 지원하면 세션의 화면 설정에서 120 FPS 또는 144 FPS를 선택할 수 있습니다.",
-    "데스크톱 앱은 양쪽 기기가 모두 지원할 때 H.265를 우선 사용합니다. 호환되는 브라우저에서도 H.265 또는 AV1 영상을 받을 수 있습니다.",
-    "DeskHub에서 IP 주소나 호스트 이름을 입력해 기기를 추가하고 직접 연결할 수 있습니다.",
-    "모바일 기기에서 외장 키보드와 마우스를 사용하고, 호환되는 원격 기기에 멀티터치 입력을 보낼 수 있습니다.",
-    "개인 정보 보호 화면 자동 켜기와 연결 종료 시 화면 잠금은 이제 기본적으로 꺼져 있습니다. 설정에서 각각 켤 수 있습니다."
+    "다른 기기를 제어하려면 계정에 로그인해야 합니다. 새 사용자는 앱에서 가입을 신청할 수 있으며, 관리자가 승인하면 사용할 수 있습니다. 제어되는 기기는 로그인할 필요가 없습니다.",
+    "서버 주소와 릴레이 설정은 TT Remote 서버에서 자동으로 제공되므로 따로 설정할 필요가 없습니다.",
+    "업데이트는 TT Remote 서버에서 확인하고 설치합니다.",
+    "IP 직접 연결과 사용자 지정 서버 설정이 제거되었습니다. 기기 ID와 비밀번호로 연결하세요."
   ],
   "de": [
-    "Unterstützt das entfernte Gerät hohe Bildraten, lassen sich in den Bildeinstellungen der Sitzung 120 oder 144 FPS auswählen.",
-    "Die Desktop-App bevorzugt H.265, wenn beide Geräte den Codec unterstützen. Kompatible Browser können Videos auch in H.265 oder AV1 empfangen.",
-    "In DeskHub können Sie ein Gerät über seine IP-Adresse oder seinen Hostnamen hinzufügen und direkt eine Verbindung herstellen.",
-    "Auf Mobilgeräten können Sie eine externe Tastatur und Maus verwenden und Multitouch-Eingaben an kompatible Geräte senden.",
-    "Der automatische Sichtschutz und das Sperren des entfernten Geräts beim Trennen der Verbindung sind jetzt standardmäßig ausgeschaltet. Beide Optionen lassen sich in den Einstellungen einzeln aktivieren."
+    "Melden Sie sich mit Ihrem Konto an, um ein anderes Gerät zu steuern. Neue Benutzer registrieren sich in der App und können loslegen, sobald ein Administrator das Konto freigegeben hat. Gesteuerte Geräte benötigen keine Anmeldung.",
+    "Serveradresse und Relay-Einstellungen stellt der TT Remote-Server automatisch bereit – Sie müssen nichts konfigurieren.",
+    "Updates werden über den TT Remote-Server gesucht und installiert.",
+    "Direkte IP-Verbindungen und eigene Servereinstellungen wurden entfernt. Verbinden Sie sich mit Geräte-ID und Passwort."
   ],
   "fr": [
-    "Si l’appareil distant prend en charge les fréquences d’images élevées, vous pouvez choisir 120 ou 144 images/s dans les réglages vidéo de la session.",
-    "L’application de bureau privilégie H.265 lorsque les deux appareils le prennent en charge. Les navigateurs compatibles peuvent aussi recevoir de la vidéo en H.265 ou en AV1.",
-    "Dans DeskHub, saisissez une adresse IP ou un nom d’hôte pour ajouter un appareil et vous y connecter directement.",
-    "Sur mobile, vous pouvez utiliser un clavier et une souris externes ou transmettre les gestes multitouch à un appareil distant compatible.",
-    "L’activation automatique de l’écran de confidentialité et le verrouillage à la déconnexion sont désormais désactivés par défaut. Chaque option peut être activée séparément dans les réglages."
+    "Connectez-vous à votre compte pour contrôler un autre appareil. Les nouveaux utilisateurs s’inscrivent dans l’application et peuvent l’utiliser dès qu’un administrateur a approuvé leur compte. Les appareils contrôlés n’ont pas besoin de connexion.",
+    "Le serveur TT Remote fournit automatiquement l’adresse du serveur et les paramètres de relais : aucune configuration n’est nécessaire.",
+    "Les mises à jour sont recherchées et installées depuis le serveur TT Remote.",
+    "Les connexions IP directes et les paramètres de serveur personnalisé ont été supprimés. Connectez-vous avec l’ID et le mot de passe de l’appareil."
   ],
   "es": [
-    "Si el equipo remoto admite altas tasas de fotogramas, puedes elegir 120 o 144 FPS en los ajustes de vídeo de la sesión.",
-    "La aplicación de escritorio da prioridad a H.265 si ambos equipos lo admiten. Los navegadores compatibles también pueden recibir vídeo en H.265 o AV1.",
-    "En DeskHub, introduce una dirección IP o un nombre de host para añadir un dispositivo y conectarte directamente.",
-    "En dispositivos móviles puedes usar un teclado y un ratón externos o enviar gestos multitáctiles a un equipo remoto compatible.",
-    "La pantalla de privacidad automática y el bloqueo al desconectar ahora están desactivados de forma predeterminada. Puedes activar cada opción por separado en los ajustes."
+    "Inicia sesión con tu cuenta para controlar otro dispositivo. Los usuarios nuevos se registran en la aplicación y pueden usarla en cuanto un administrador aprueba la cuenta. Los dispositivos controlados no necesitan iniciar sesión.",
+    "El servidor de TT Remote proporciona automáticamente la dirección del servidor y la configuración de retransmisión, así que no hay nada que configurar.",
+    "Las actualizaciones se buscan e instalan desde el servidor de TT Remote.",
+    "Se eliminaron las conexiones IP directas y la configuración de servidor personalizado. Conéctate con el ID y la contraseña del dispositivo."
   ],
   "pt-BR": [
-    "Se o dispositivo remoto aceitar altas taxas de quadros, você pode escolher 120 ou 144 FPS nas configurações de vídeo da sessão.",
-    "O aplicativo para computador dá preferência ao H.265 quando os dois dispositivos são compatíveis. Navegadores compatíveis também podem receber vídeo em H.265 ou AV1.",
-    "No DeskHub, digite o endereço IP ou o nome do host para adicionar um dispositivo e se conectar diretamente a ele.",
-    "No celular ou tablet, você pode usar um teclado e um mouse externos ou enviar gestos multitoque a um dispositivo remoto compatível.",
-    "A ativação automática da tela de privacidade e o bloqueio ao desconectar agora vêm desativados por padrão. Você pode ativar cada opção separadamente nas configurações."
+    "Entre na sua conta para controlar outro dispositivo. Novos usuários se cadastram no app e podem usá-lo assim que um administrador aprovar a conta. Os dispositivos controlados não precisam entrar.",
+    "O servidor do TT Remote fornece automaticamente o endereço do servidor e as configurações de retransmissão, sem nada para configurar.",
+    "As atualizações são verificadas e instaladas a partir do servidor do TT Remote.",
+    "As conexões diretas por IP e as configurações de servidor personalizado foram removidas. Conecte-se com o ID e a senha do dispositivo."
   ],
   "tr": [
-    "Uzak cihaz yüksek kare hızlarını destekliyorsa oturumun görüntü ayarlarında 120 veya 144 FPS seçebilirsiniz.",
-    "Masaüstü uygulaması, her iki cihaz da destekliyorsa H.265’i tercih eder. Uyumlu tarayıcılar da H.265 veya AV1 video alabilir.",
-    "DeskHub’da IP adresini veya ana makine adını girerek bir cihaz ekleyebilir ve cihaza doğrudan bağlanabilirsiniz.",
-    "Mobil cihazlarda harici klavye ve fare kullanabilir, uyumlu bir uzak cihaza çoklu dokunma girdisi gönderebilirsiniz.",
-    "Gizlilik ekranının otomatik açılması ve bağlantı kesildiğinde ekranın kilitlenmesi artık varsayılan olarak kapalıdır. Her birini Ayarlar’dan ayrı ayrı açabilirsiniz."
+    "Başka bir cihazı kontrol etmek için hesabınızla oturum açın. Yeni kullanıcılar uygulamadan kayıt olur ve bir yönetici hesabı onayladıktan sonra kullanmaya başlar. Kontrol edilen cihazların oturum açması gerekmez.",
+    "Sunucu adresi ve aktarma ayarları TT Remote sunucusu tarafından otomatik olarak sağlanır; yapılandırmanız gereken bir şey yoktur.",
+    "Güncellemeler TT Remote sunucusundan denetlenir ve yüklenir.",
+    "Doğrudan IP bağlantıları ve özel sunucu ayarları kaldırıldı. Cihaz kimliği ve parolasıyla bağlanın."
   ],
   "he": [
-    "אם המכשיר המרוחק תומך בקצב פריימים גבוה, אפשר לבחור 120 או 144 פריימים לשנייה בהגדרות הווידאו של החיבור.",
-    "יישום שולחן העבודה מעדיף H.265 כששני המכשירים תומכים בו. גם דפדפנים תואמים יכולים לקבל וידאו בקידוד H.265 או AV1.",
-    "ב־DeskHub אפשר להזין כתובת IP או שם מארח כדי להוסיף מכשיר ולהתחבר אליו ישירות.",
-    "במכשיר נייד אפשר להשתמש במקלדת ובעכבר חיצוניים ולהעביר קלט רב־מגע למכשיר מרוחק תואם.",
-    "הפעלה אוטומטית של מסך הפרטיות ונעילת המכשיר המרוחק בעת ניתוק כבויות כעת כברירת מחדל. אפשר להפעיל כל אחת מהאפשרויות בנפרד בהגדרות."
+    "כדי לשלוט במכשיר אחר יש להתחבר לחשבון. משתמשים חדשים נרשמים באפליקציה ויכולים להתחיל לאחר שמנהל מאשר את החשבון. במכשירים הנשלטים אין צורך להתחבר.",
+    "שרת TT Remote מספק אוטומטית את כתובת השרת ואת הגדרות הממסר, כך שאין צורך בהגדרה.",
+    "עדכונים נבדקים ומותקנים משרת TT Remote.",
+    "חיבורי IP ישירים והגדרות שרת מותאם אישית הוסרו. יש להתחבר באמצעות מזהה המכשיר והסיסמה."
   ]
 }

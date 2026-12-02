@@ -18,11 +18,15 @@
 #ifndef CROSSDESK_VERSION
 #define CROSSDESK_VERSION "0.0.0"
 #endif
+#ifndef CROSSDESK_DOWNLOAD_URL
+#define CROSSDESK_DOWNLOAD_URL ""
+#endif
 
 namespace crossdesk::updater {
 namespace {
 constexpr std::uint64_t kMaxPackageSize = 2ULL * 1024 * 1024 * 1024;
-constexpr const char* kDownloadOrigin = "https://downloads.crossdesk.cn";
+// https://host[:port] serving installers at its root; empty disables downloads.
+constexpr const char* kDownloadOrigin = CROSSDESK_DOWNLOAD_URL;
 
 std::string Hex(const unsigned char* data, std::size_t length) {
   constexpr char digits[] = "0123456789abcdef";
@@ -66,6 +70,10 @@ std::string ExpectedFilename(const std::string& platform, const std::string& ver
 }  // namespace
 
 std::string PublicKey() { return CROSSDESK_UPDATE_PUBLIC_KEY; }
+std::string DownloadOrigin() { return kDownloadOrigin; }
+std::string DownloadPage() {
+  return DownloadOrigin().empty() ? std::string{} : DownloadOrigin() + "/";
+}
 std::string BuildVersion() { return CROSSDESK_VERSION; }
 std::string PathUtf8(const fs::path& path) { return path.u8string(); }
 
@@ -98,7 +106,7 @@ Artifact VerifyEnvelope(const std::string& envelope, const std::string& public_k
       !IsValidAppVersion(current_version) || !IsValidAppVersion(artifact.version) ||
       !IsNewerVersion(current_version, artifact.version))
     throw std::runtime_error("Update platform/version does not match this installation");
-  if (!artifact.size || artifact.size > kMaxPackageSize ||
+  if (!artifact.size || artifact.size > kMaxPackageSize || DownloadOrigin().empty() ||
       artifact.filename != ExpectedFilename(platform, artifact.version) ||
       artifact.url != std::string(kDownloadOrigin) + "/" + artifact.filename)
     throw std::runtime_error("Invalid update package metadata");
@@ -141,13 +149,14 @@ std::string PlatformKey(const fs::path& executable, bool portable) {
 std::string DownloadUrl(const std::string& manifest, const std::string& platform,
                         const std::string& version) {
   try {
+    if (DownloadOrigin().empty()) return {};
     const auto download = nlohmann::json::parse(manifest).at("downloads").at(platform);
     const auto filename = ExpectedFilename(platform, version);
-    const auto url = std::string(kDownloadOrigin) + "/" + filename;
+    const auto url = DownloadPage() + filename;
     if (download.at("version") == version && download.at("filename") == filename &&
         download.at("url") == url) return url;
   } catch (const std::exception&) {}
-  return "https://crossdesk.cn";
+  return DownloadPage();
 }
 
 std::string SignedDownload(const std::string& manifest, const std::string& platform) {
@@ -186,6 +195,7 @@ void VerifyPackage(const fs::path& file, const Artifact& artifact) {
 
 void DownloadPackage(const Artifact& artifact, const fs::path& destination,
                      std::atomic<int>& progress, const std::atomic<bool>& cancel) {
+  if (DownloadOrigin().empty()) throw std::runtime_error("Update downloads are not configured");
   httplib::Client client(kDownloadOrigin);
   client.set_connection_timeout(10);
   client.set_read_timeout(30);

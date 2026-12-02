@@ -1,7 +1,16 @@
 function setup_options_and_dependencies(enable_dependencies)
+    -- TT远程's update signing key. The private half stays with the release
+    -- operator (see docs/RELEASING.md), never in this repository or CI.
     option("CROSSDESK_UPDATE_PUBLIC_KEY")
+        set_default("54224df990a92257eefbb351e25c3d4b2436bcb4248680f086d185fde9ba2e3d")
         set_showmenu(true)
         set_description("Ed25519 public key (64 lowercase hex characters); empty disables automatic installation")
+    option_end()
+
+    option("CROSSDESK_DOWNLOAD_URL")
+        set_default("https://uuyc.macshop.cc:9098")
+        set_showmenu(true)
+        set_description("https://host[:port] serving installers and version.json; empty disables downloads")
     option_end()
 
     option("CROSSDESK_PROVISION_URL")
@@ -11,7 +20,7 @@ function setup_options_and_dependencies(enable_dependencies)
     option_end()
 
     option("CROSSDESK_VERSION")
-        set_default("1.7.8")
+        set_default("1.8.0")
         set_showmenu(true)
         set_description("Set CROSSDESK_VERSION for build")
     option_end()

@@ -218,7 +218,7 @@ ExportResult ExportDiagnostics(const std::filesystem::path& application_logs,
       "\n" + coverage +
       "Included log contents are unredacted.\n"
       "Configuration files and screen previews are not included.\n"
-      "Review the logs before sharing. GitHub issue attachments are public.\n";
+      "Review the logs before sharing them.\n";
   entries.insert(entries.begin(), {"environment.txt", std::move(info)});
   try {
     private_file::Write(destination, Zip(entries));

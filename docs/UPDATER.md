@@ -21,7 +21,7 @@ macOS / Linux 在准备阶段取消授权会保留原程序和连接。下载或
 - 安装位置不受应用内更新支持。
 - 当前发布包没有可用的签名更新信息，或校验未通过。
 
-从 [官网](https://www.crossdesk.cn/) 或 [GitHub Releases](https://github.com/kunkundi/crossdesk/releases) 下载与你的系统和架构匹配的完整安装包，关闭 CrossDesk 后安装。保留原有安装类型；Linux 普通版和虚拟桌面版按实际用途选择。
+从 TT远程 下载页 <https://uuyc.macshop.cc:9098/> 下载与你的系统和架构匹配的完整安装包，关闭 TT远程 后安装。保留原有安装类型；Linux 普通版和虚拟桌面版按实际用途选择。
 
 ## 各平台注意事项
 
@@ -29,7 +29,7 @@ macOS / Linux 在准备阶段取消授权会保留原程序和连接。下载或
 | --- | --- |
 | Windows 安装版 | 使用完整安装包更新主程序、服务及辅助程序；需要管理员授权 |
 | Windows 便携版 | 下载并解压完整便携包；若注册过服务，还需更新服务指向的目录，见 [服务管理](USER_GUIDE.md#windows-service-development-update) |
-| macOS | 应用内安装支持 `/Applications/CrossDesk.app`；其他位置使用 PKG 手动安装 |
+| macOS | 应用内安装支持 `/Applications/TTRemote.app`；其他位置使用 PKG 手动安装 |
 | Linux | DEB 安装版需要系统授权组件和可用的包管理器；更新会按已安装类型选择普通包或虚拟桌面包 |
 | iOS / iPadOS | 从 App Store 更新；自行签名的应用按原签名方式重新安装 |
 | Android / HarmonyOS | 按应用或发布页面提供的入口下载，沿用兼容的签名方式安装 |

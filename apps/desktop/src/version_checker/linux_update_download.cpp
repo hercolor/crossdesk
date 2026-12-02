@@ -3,13 +3,17 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
+#include "updater/update_core.h"
+
 namespace crossdesk {
 
 std::string LinuxUpdateDownloadUrl(const nlohmann::json& manifest,
                                    const VersionInfo& latest,
                                    const std::string& architecture,
                                    const std::filesystem::path& executable_dir) {
-  const std::string fallback = "https://github.com/hercolor/crossdesk/releases";
+  // The download page lists every installer when no exact package matches.
+  const std::string fallback = updater::DownloadPage();
+  if (fallback.empty()) return fallback;
   if ((architecture != "amd64" && architecture != "arm64") ||
       executable_dir.empty()) {
     return fallback;
@@ -42,7 +46,7 @@ std::string LinuxUpdateDownloadUrl(const nlohmann::json& manifest,
     }
     const std::string filename = package_name + "-linux-" + architecture +
                                  "-v" + latest.version + ".deb";
-    const std::string url = "https://downloads.crossdesk.cn/" + filename;
+    const std::string url = fallback + filename;
     // Verify the variant in the asset name too, not just the manifest key.
     if (download.at("filename") == filename && download.at("url") == url) {
       return url;
