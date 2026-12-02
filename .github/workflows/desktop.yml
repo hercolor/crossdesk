@@ -321,6 +321,9 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       MACOSX_DEPLOYMENT_TARGET: "14.0"
       EXPECTED_MACOS_SDK: "26.5"
+      # Developer ID signing and notarization turn on once the secrets exist
+      # (see docs/RELEASING.md); without them the pkg stays ad-hoc signed.
+      MACOS_SIGNING: ${{ secrets.MACOS_APP_CERTIFICATE_P12_BASE64 != '' && 'true' || 'false' }}
     strategy:
       fail-fast: false
       matrix:
@@ -361,6 +364,19 @@ jobs:
           out="build/macosx/${{ matrix.binary_arch }}/release"
           python3 .github/scripts/check_update_settings.py "${out}/crossdesk" "${out}/crossdesk_updater"
 
+      - name: Import Developer ID certificates
+        id: macos_signing
+        if: env.MACOS_SIGNING == 'true'
+        shell: bash
+        env:
+          MACOS_APP_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_APP_CERTIFICATE_P12_BASE64 }}
+          MACOS_INSTALLER_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_INSTALLER_CERTIFICATE_P12_BASE64 }}
+          MACOS_P12_PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash .github/scripts/setup_macos_signing.sh
+
       - name: Package and verify
         shell: bash
         run: |
@@ -370,6 +386,23 @@ jobs:
           pkgutil --expand-full "${file}" "${dir}/expanded"
           app="$(find "${dir}/expanded" -type d -name '*.app' -print -quit)"
           ./apps/desktop/scripts/macos/verify_app.sh "${app}" "${{ matrix.binary_arch }}" "${EXPECTED_MACOS_SDK}"
+
+      - name: Notarize and staple
+        if: env.MACOS_SIGNING == 'true'
+        timeout-minutes: 65
+        shell: bash
+        env:
+          CROSSDESK_MACOS_NOTARY_PROFILE: ${{ steps.macos_signing.outputs.notary_profile }}
+          CROSSDESK_MACOS_NOTARY_TIMEOUT: 60m
+          CROSSDESK_MACOS_NOTARY_S3_ACCELERATION: "false"
+        run: bash ./apps/desktop/scripts/macos/notarize_pkg.sh "ttremote-macos-${{ matrix.arch }}-${VERSION}.pkg"
+
+      - name: Remove signing credentials
+        if: always() && env.MACOS_SIGNING == 'true'
+        shell: bash
+        run: |
+          security delete-keychain "${RUNNER_TEMP}/crossdesk-macos-signing/signing.keychain-db" 2>/dev/null || true
+          rm -rf "${RUNNER_TEMP:?}/crossdesk-macos-signing"
 
       - uses: actions/upload-artifact@v4
         with:

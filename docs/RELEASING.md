@@ -61,6 +61,22 @@ CI 构建时会检查每个程序都带有公钥和下载地址（`.github/scrip
 
 客户端不接受降级。发现问题时，修复后发布一个更高的版本号。下载服务器上的旧安装包不会自动删除，需要时手动清理 `/var/lib/crossdesk/downloads/`（不要删除 `version.json` 正在引用的文件）。
 
+## 代码签名（可选）
+
+目前安装包没有代码签名：Windows 会弹 SmartScreen 提示，macOS 需要在系统设置里放行。客户端自动更新不依赖代码签名，靠上面的更新签名保证安全。
+
+**macOS**：工作流已接好，添加以下仓库 Secrets 后，下次构建自动用 Developer ID 签名、公证并装订（staple）。需要 Apple Developer Program 账号（99 美元/年）。
+
+| Secret | 内容 |
+| --- | --- |
+| `MACOS_APP_CERTIFICATE_P12_BASE64` | “Developer ID Application” 证书和私钥导出的 .p12，base64 编码 |
+| `MACOS_INSTALLER_CERTIFICATE_P12_BASE64` | “Developer ID Installer” 证书的 .p12，base64 编码 |
+| `MACOS_P12_PASSWORD` | 两个 .p12 的导出密码（相同） |
+| `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` | 用于公证的 Apple ID 和 App 专用密码 |
+| `APPLE_TEAM_ID` | 10 位团队 ID |
+
+**Windows**：现在新签发的代码签名证书私钥必须放在硬件或云端签名服务里，无法以 .pfx 文件放进 CI。选定方案后再接入工作流，常见选择：Azure Trusted Signing（按月付费，适合有企业主体）、各 CA 的云签名服务（如 DigiCert KeyLocker、SSL.com eSigner）。
+
 ## 源代码
 
 TT远程 基于 GPL-3.0 的 CrossDesk。向他人分发安装包时，需要同时提供对应版本的完整源代码（例如在下载页附上源码包）。仅在本单位内部使用时一般不构成分发；如需对外分发，请先确定源代码的提供方式。
