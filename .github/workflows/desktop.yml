@@ -195,6 +195,12 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       XMAKE_GLOBALDIR: D:\xmake_global
     steps:
+      # Real-time scanning slows the dependency builds and has broken rustup's
+      # download renames (os error 50).
+      - name: Exclude build directories from Defender
+        shell: pwsh
+        run: Add-MpPreference -ExclusionPath 'D:\xmake_global', 'D:\a' -ErrorAction Continue
+
       - uses: actions/cache@v4
         with:
           path: D:\xmake_global\.xmake\packages
@@ -241,6 +247,9 @@ jobs:
             if ($LASTEXITCODE -eq 0) { break }
             if ($attempt -eq 3) { exit 1 }
             Write-Host "::warning::Dependency setup failed (attempt $attempt); retrying"; Start-Sleep 30
+            # Drop half-finished rustup downloads so the retry starts clean.
+            Get-ChildItem "$env:XMAKE_GLOBALDIR\.xmake\packages\r\rustup" -Recurse -Directory -Filter downloads -Force -ErrorAction SilentlyContinue |
+              Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
           }
           xmake b -vy crossdesk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
