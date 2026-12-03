@@ -1,71 +1,83 @@
 {
   "zh-CN": [
+    "macOS 安装包已使用开发者证书签名并通过苹果公证，安装时不再需要在系统设置中手动允许。",
     "发起远程控制前需登录账号。新用户可在客户端提交注册，管理员审核通过后即可使用；被控端无需登录。",
     "服务器地址和中继配置由 TT远程 服务器自动下发，无需手动设置。",
     "客户端会从 TT远程 服务器检查并安装更新。",
     "已移除 IP 直连和自定义服务器设置，请使用设备 ID 和密码连接。"
   ],
   "en-US": [
+    "macOS installers are now signed with a Developer ID and notarized by Apple, so you no longer need to allow them in System Settings.",
     "Sign in to your account before controlling another device. New users can register in the app and start once an administrator approves the account. Hosts don’t need to sign in.",
     "The TT Remote server provides the server address and relay settings automatically, so there is nothing to configure.",
     "Updates are checked for and installed from the TT Remote server.",
     "Direct IP connections and custom server settings have been removed. Connect with the device ID and password."
   ],
   "zh-Hant": [
+    "macOS 安裝包已使用開發者憑證簽署並通過 Apple 公證，安裝時不再需要在系統設定中手動允許。",
     "發起遠端控制前需登入帳號。新使用者可在用戶端提交註冊，經管理員審核通過後即可使用；被控端無需登入。",
     "伺服器位址與中繼設定由 TT遠程 伺服器自動下發，無需手動設定。",
     "用戶端會從 TT遠程 伺服器檢查並安裝更新。",
     "已移除 IP 直連與自訂伺服器設定，請使用裝置 ID 和密碼連線。"
   ],
   "ru-RU": [
+    "Установщики для macOS теперь подписаны сертификатом Developer ID и заверены Apple, поэтому их больше не нужно разрешать в системных настройках.",
     "Чтобы управлять другим устройством, войдите в учётную запись. Новые пользователи регистрируются в приложении и получают доступ после одобрения администратором. Управляемым устройствам вход не нужен.",
     "Адрес сервера и параметры ретрансляции автоматически предоставляет сервер TT Remote — ничего настраивать не нужно.",
     "Обновления проверяются и устанавливаются с сервера TT Remote.",
     "Прямые подключения по IP и настройки собственного сервера удалены. Подключайтесь по ID устройства и паролю."
   ],
   "ja": [
+    "macOS 用インストーラーは Developer ID で署名され、Apple の公証を受けたため、システム設定で許可する必要はなくなりました。",
     "他のデバイスを操作するには、アカウントへのサインインが必要です。新規ユーザーはアプリから登録でき、管理者の承認後に利用できます。操作される側のデバイスはサインイン不要です。",
     "サーバーアドレスとリレー設定は TT Remote サーバーから自動で配信されるため、設定は不要です。",
     "アップデートは TT Remote サーバーから確認・インストールされます。",
     "IP アドレスによる直接接続とカスタムサーバーの設定は削除されました。デバイス ID とパスワードで接続してください。"
   ],
   "ko": [
+    "macOS 설치 프로그램이 Developer ID로 서명되고 Apple의 공증을 받아 더 이상 시스템 설정에서 직접 허용할 필요가 없습니다.",
     "다른 기기를 제어하려면 계정에 로그인해야 합니다. 새 사용자는 앱에서 가입을 신청할 수 있으며, 관리자가 승인하면 사용할 수 있습니다. 제어되는 기기는 로그인할 필요가 없습니다.",
     "서버 주소와 릴레이 설정은 TT Remote 서버에서 자동으로 제공되므로 따로 설정할 필요가 없습니다.",
     "업데이트는 TT Remote 서버에서 확인하고 설치합니다.",
     "IP 직접 연결과 사용자 지정 서버 설정이 제거되었습니다. 기기 ID와 비밀번호로 연결하세요."
   ],
   "de": [
+    "Die macOS-Installationspakete sind jetzt mit einer Developer ID signiert und von Apple notariell beglaubigt. Sie müssen sie nicht mehr in den Systemeinstellungen zulassen.",
     "Melden Sie sich mit Ihrem Konto an, um ein anderes Gerät zu steuern. Neue Benutzer registrieren sich in der App und können loslegen, sobald ein Administrator das Konto freigegeben hat. Gesteuerte Geräte benötigen keine Anmeldung.",
     "Serveradresse und Relay-Einstellungen stellt der TT Remote-Server automatisch bereit – Sie müssen nichts konfigurieren.",
     "Updates werden über den TT Remote-Server gesucht und installiert.",
     "Direkte IP-Verbindungen und eigene Servereinstellungen wurden entfernt. Verbinden Sie sich mit Geräte-ID und Passwort."
   ],
   "fr": [
+    "Les programmes d’installation macOS sont désormais signés avec un Developer ID et notariés par Apple : vous n’avez plus besoin de les autoriser dans les Réglages Système.",
     "Connectez-vous à votre compte pour contrôler un autre appareil. Les nouveaux utilisateurs s’inscrivent dans l’application et peuvent l’utiliser dès qu’un administrateur a approuvé leur compte. Les appareils contrôlés n’ont pas besoin de connexion.",
     "Le serveur TT Remote fournit automatiquement l’adresse du serveur et les paramètres de relais : aucune configuration n’est nécessaire.",
     "Les mises à jour sont recherchées et installées depuis le serveur TT Remote.",
     "Les connexions IP directes et les paramètres de serveur personnalisé ont été supprimés. Connectez-vous avec l’ID et le mot de passe de l’appareil."
   ],
   "es": [
+    "Los instaladores de macOS ahora están firmados con un Developer ID y notariados por Apple, así que ya no es necesario permitirlos en Ajustes del Sistema.",
     "Inicia sesión con tu cuenta para controlar otro dispositivo. Los usuarios nuevos se registran en la aplicación y pueden usarla en cuanto un administrador aprueba la cuenta. Los dispositivos controlados no necesitan iniciar sesión.",
     "El servidor de TT Remote proporciona automáticamente la dirección del servidor y la configuración de retransmisión, así que no hay nada que configurar.",
     "Las actualizaciones se buscan e instalan desde el servidor de TT Remote.",
     "Se eliminaron las conexiones IP directas y la configuración de servidor personalizado. Conéctate con el ID y la contraseña del dispositivo."
   ],
   "pt-BR": [
+    "Os instaladores para macOS agora são assinados com um Developer ID e notarizados pela Apple, então não é mais preciso permiti-los nos Ajustes do Sistema.",
     "Entre na sua conta para controlar outro dispositivo. Novos usuários se cadastram no app e podem usá-lo assim que um administrador aprovar a conta. Os dispositivos controlados não precisam entrar.",
     "O servidor do TT Remote fornece automaticamente o endereço do servidor e as configurações de retransmissão, sem nada para configurar.",
     "As atualizações são verificadas e instaladas a partir do servidor do TT Remote.",
     "As conexões diretas por IP e as configurações de servidor personalizado foram removidas. Conecte-se com o ID e a senha do dispositivo."
   ],
   "tr": [
+    "macOS yükleyicileri artık Developer ID ile imzalanıyor ve Apple tarafından onaylanıyor; bu nedenle Sistem Ayarları’nda izin vermeniz gerekmiyor.",
     "Başka bir cihazı kontrol etmek için hesabınızla oturum açın. Yeni kullanıcılar uygulamadan kayıt olur ve bir yönetici hesabı onayladıktan sonra kullanmaya başlar. Kontrol edilen cihazların oturum açması gerekmez.",
     "Sunucu adresi ve aktarma ayarları TT Remote sunucusu tarafından otomatik olarak sağlanır; yapılandırmanız gereken bir şey yoktur.",
     "Güncellemeler TT Remote sunucusundan denetlenir ve yüklenir.",
     "Doğrudan IP bağlantıları ve özel sunucu ayarları kaldırıldı. Cihaz kimliği ve parolasıyla bağlanın."
   ],
   "he": [
+    "מתקיני macOS חתומים כעת ב-Developer ID ומאושרים (notarized) על ידי Apple, כך שאין עוד צורך לאשר אותם בהגדרות המערכת.",
     "כדי לשלוט במכשיר אחר יש להתחבר לחשבון. משתמשים חדשים נרשמים באפליקציה ויכולים להתחיל לאחר שמנהל מאשר את החשבון. במכשירים הנשלטים אין צורך להתחבר.",
     "שרת TT Remote מספק אוטומטית את כתובת השרת ואת הגדרות הממסר, כך שאין צורך בהגדרה.",
     "עדכונים נבדקים ומותקנים משרת TT Remote.",

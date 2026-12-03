@@ -64,9 +64,9 @@ CI 构建时会检查每个程序都带有公钥和下载地址（`.github/scrip
 
 ## 代码签名（可选）
 
-目前安装包没有代码签名：Windows 会弹 SmartScreen 提示，macOS 需要在系统设置里放行。客户端自动更新不依赖代码签名，靠上面的更新签名保证安全。
+macOS 安装包已用公司团队（`4DT8DL2RDT`）的 Developer ID 签名并公证；Windows 暂未签名，会弹 SmartScreen 提示。客户端自动更新不依赖代码签名，靠上面的更新签名保证安全。
 
-**macOS**：工作流已接好，添加以下仓库 Secrets 后，下次构建自动用 Developer ID 签名、公证并装订（staple）。需要 Apple Developer Program 账号（99 美元/年）。
+**macOS**：以下仓库 Secrets 已配置，构建时自动签名、公证并装订（staple）。证书 2028 年 1 月到期，届时在 developer.apple.com 重新申请并更新 Secrets。私钥、.p12 和公证账号保存在发布人电脑的 `~/.config/ttremote/apple/`，请与更新签名私钥一起离线备份。
 
 | Secret | 内容 |
 | --- | --- |

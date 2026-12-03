@@ -37,7 +37,7 @@ xmake b crossdesk
 
 ## 自动构建（GitHub Actions）
 
-`.github/workflows/desktop.yml` 构建未签名的三端安装包：
+`.github/workflows/desktop.yml` 构建三端安装包（macOS 已签名并公证，Windows 暂未签名）：
 
 | 触发 | 构建内容 |
 | --- | --- |

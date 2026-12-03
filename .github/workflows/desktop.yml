@@ -1,4 +1,5 @@
-# TT远程 desktop builds for Linux, Windows and macOS (unsigned).
+# TT远程 desktop builds for Linux, Windows and macOS (macOS signed and notarized
+# when the Developer ID secrets exist; Windows unsigned).
 #
 #   push to main      -> Linux only (cheap check; private-repo macOS minutes cost 10x)
 #   tag ci-*          -> all platforms, no release
@@ -439,12 +440,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.plan.outputs.version }}
+          MACOS_SIGNED: ${{ secrets.MACOS_APP_CERTIFICATE_P12_BASE64 != '' }}
         run: |
           ls -la artifacts
           {
             jq -r '.["zh-CN"][] | "- " + .' apps/desktop/resources/release-notes.json
             echo
-            echo "安装包未做代码签名：Windows 可能出现 SmartScreen 提示，macOS 需在系统设置中允许安装。"
+            if [ "${MACOS_SIGNED}" = true ]; then
+              echo "macOS 安装包已签名并通过苹果公证。Windows 安装包未做代码签名，可能出现 SmartScreen 提示。"
+            else
+              echo "安装包未做代码签名：Windows 可能出现 SmartScreen 提示，macOS 需在系统设置中允许安装。"
+            fi
           } > notes.md
           gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" \
             --title "TT远程 ${VERSION}" --notes-file notes.md
