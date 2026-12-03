@@ -397,15 +397,51 @@ jobs:
           app="$(find "${dir}/expanded" -type d -name '*.app' -print -quit)"
           ./apps/desktop/scripts/macos/verify_app.sh "${app}" "${{ matrix.binary_arch }}" "${EXPECTED_MACOS_SDK}"
 
+      # Keep the signed package even if Apple's notarization queue is slow;
+      # the stapled copy replaces it below when notarization finishes in time.
+      - name: Upload signed package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}
+          path: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg
+          if-no-files-found: error
+
       - name: Notarize and staple
+        id: notarize
         if: env.MACOS_SIGNING == 'true'
-        timeout-minutes: 65
+        continue-on-error: true
+        timeout-minutes: 25
         shell: bash
         env:
           CROSSDESK_MACOS_NOTARY_PROFILE: ${{ steps.macos_signing.outputs.notary_profile }}
-          CROSSDESK_MACOS_NOTARY_TIMEOUT: 60m
+          CROSSDESK_MACOS_NOTARY_TIMEOUT: 20m
           CROSSDESK_MACOS_NOTARY_S3_ACCELERATION: "false"
         run: bash ./apps/desktop/scripts/macos/notarize_pkg.sh "ttremote-macos-${{ matrix.arch }}-${VERSION}.pkg"
+
+      - name: Upload stapled package
+        if: steps.notarize.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}
+          path: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg
+          overwrite: true
+          if-no-files-found: error
+
+      - name: Report unfinished notarization
+        if: env.MACOS_SIGNING == 'true' && steps.notarize.outcome != 'success'
+        shell: bash
+        run: |
+          id="$(plutil -extract id raw -o - ttremote-macos-${{ matrix.arch }}-${VERSION}.pkg.notary-submit.json 2>/dev/null || echo unknown)"
+          echo "::warning::Notarization of the ${{ matrix.arch }} package did not finish (submission ${id}). The uploaded package is signed but not stapled; staple it with apps/desktop/scripts/macos/staple_pkgs.sh before publishing."
+
+      - name: Upload notarization records
+        if: always() && env.MACOS_SIGNING == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notary-macos-${{ matrix.arch }}-${{ env.VERSION }}
+          path: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg.notary*.json
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Remove signing credentials
         if: always() && env.MACOS_SIGNING == 'true'
@@ -413,12 +449,6 @@ jobs:
         run: |
           security delete-keychain "${RUNNER_TEMP}/crossdesk-macos-signing/signing.keychain-db" 2>/dev/null || true
           rm -rf "${RUNNER_TEMP:?}/crossdesk-macos-signing"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}
-          path: ttremote-macos-${{ matrix.arch }}-${{ env.VERSION }}.pkg
-          if-no-files-found: error
 
   release:
     name: GitHub Release
@@ -434,6 +464,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: ttremote-*
           merge-multiple: true
 
       - name: Publish

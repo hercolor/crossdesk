@@ -58,6 +58,17 @@ CI 构建时会检查每个程序都带有公钥和下载地址（`.github/scrip
 
 已安装的客户端会在启动后和之后定期检查更新，在“关于”里提示安装。
 
+## macOS 公证较慢时
+
+CI 最多等苹果公证 20 分钟。超时后，CI 照常上传已签名的安装包，但没有装订（staple）公证票据，运行页面会出现警告。苹果处理完成后，在任意一台 Mac 上装订即可，不需要账号密码：
+
+```bash
+gh run download <运行 ID> -n ttremote-macos-arm64-<版本> -n ttremote-macos-x64-<版本> -D pkgs
+apps/desktop/scripts/macos/staple_pkgs.sh pkgs/*.pkg   # 每 5 分钟重试一次，最多等 6 小时
+```
+
+装订后的安装包再用 `scripts/publish_release.py --artifacts` 发布。新团队的第一批提交可能要排队几个小时，之后通常几分钟就能完成。
+
 ## 撤回有问题的版本
 
 客户端不接受降级。发现问题时，修复后发布一个更高的版本号。下载服务器上的旧安装包不会自动删除，需要时手动清理 `/var/lib/crossdesk/downloads/`（不要删除 `version.json` 正在引用的文件）。
