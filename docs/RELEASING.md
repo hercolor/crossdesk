@@ -75,9 +75,9 @@ apps/desktop/scripts/macos/staple_pkgs.sh pkgs/*.pkg   # 每 5 分钟重试一�
 
 ## 代码签名（可选）
 
-macOS 安装包已用公司团队（`4DT8DL2RDT`）的 Developer ID 签名并公证；Windows 暂未签名，会弹 SmartScreen 提示。客户端自动更新不依赖代码签名，靠上面的更新签名保证安全。
+**当前状态（2026-12-05）**：苹果于 2026-12-04 23:09（北京时间）以 `certificateHold` 暂停了团队 `4DT8DL2RDT` 的两张 Developer ID 证书，公证记录中有“Team is not yet configured for notarization”的拒绝，需要账号持有人联系 Apple Developer Programs Support。期间 CI 的签名 Secrets 已移除，macOS 安装包恢复为未签名；下载服务器已回退到 1.8.0。客户端自动更新不依赖代码签名，靠上面的更新签名保证安全。
 
-**macOS**：以下仓库 Secrets 已配置，构建时自动签名、公证并装订（staple）。证书 2028 年 1 月到期，届时在 developer.apple.com 重新申请并更新 Secrets。私钥、.p12 和公证账号保存在发布人电脑的 `~/.config/ttremote/apple/`，请与更新签名私钥一起离线备份。
+**macOS**：配置以下仓库 Secrets 后，构建时自动签名、公证并装订（staple）。用 `scripts/macos_signing_secrets.py` 从本机材料一键写入，`--remove` 删除。恢复签名前，先确认证书状态正常：`openssl ocsp -issuer DeveloperIDG2CA.pem -cert developer-id-application.pem -url http://ocsp.apple.com/ocsp03-devidg201 -noverify`（在 `~/.config/ttremote/apple/` 下执行，应为 `good`）。证书 2028 年 1 月到期，届时在 developer.apple.com 重新申请并更新 Secrets。私钥、.p12 和公证账号保存在发布人电脑的 `~/.config/ttremote/apple/`，请与更新签名私钥一起离线备份。
 
 | Secret | 内容 |
 | --- | --- |
